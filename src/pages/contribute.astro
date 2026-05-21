@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ProposeSkill from '../components/ProposeSkill.astro';
+import { url } from '../lib/url';
 ---
 
 <Base title="Contribute — Stencil">
@@ -28,7 +29,7 @@ import ProposeSkill from '../components/ProposeSkill.astro';
       Click <em>Propose a skill</em> below to open the GitHub new-file UI with a
       frontmatter template. Edit, commit, open a PR — the maintainers review,
       sometimes ask for revisions, and merge. Once merged, your skill appears in the
-      <a href="/plugin/">registry</a> here, attributed to you.
+      <a href={url('/plugin/')}>registry</a> here, attributed to you.
     </p>
 
     <div class="cta">

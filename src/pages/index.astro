@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import ManifestoBlock from '../components/ManifestoBlock.astro';
 import PluginInstall from '../components/PluginInstall.astro';
 import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
 
 const articles = (await getCollection('articles')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -20,7 +21,7 @@ const featured = articles.slice(0, 3);
       <p class="hero-lede">
         Stencil is a community-owned journal — and a community-owned Claude plugin.
         Essays explore the architectures of simulation. Their skills, atoms, and
-        reports accumulate into one open <a href="/plugin/">Simulation Organism</a>
+        reports accumulate into one open <a href={url('/plugin/')}>Simulation Organism</a>
         anyone can install.
       </p>
     </div>
@@ -37,7 +38,7 @@ const featured = articles.slice(0, 3);
             <span class="post-date mono">{article.data.dateLabel}</span>
             <div class="post-body">
               <h3 class="post-title">
-                <a href={`/journal/${article.id}/`}>{article.data.title}</a>
+                <a href={url(`/journal/${article.id}/`)}>{article.data.title}</a>
               </h3>
               <p class="post-blurb muted">{article.data.abstract}</p>
             </div>
@@ -45,7 +46,7 @@ const featured = articles.slice(0, 3);
         ))}
       </ol>
       <p class="see-all">
-        <a href="/journal/" class="mono">All essays →</a>
+        <a href={url('/journal/')} class="mono">All essays →</a>
       </p>
     </section>
   )}
@@ -62,7 +63,7 @@ const featured = articles.slice(0, 3);
     </p>
     <PluginInstall />
     <p class="pitch-cta">
-      <a href="/plugin/" class="mono">Browse the registry →</a>
+      <a href={url('/plugin/')} class="mono">Browse the registry →</a>
     </p>
   </section>
 </Base>

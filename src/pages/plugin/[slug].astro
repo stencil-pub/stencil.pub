@@ -5,6 +5,7 @@ import EditOnGitHub from '../../components/EditOnGitHub.astro';
 import { loadSkills } from '../../lib/fetchSkills';
 import { marked } from 'marked';
 import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
 
 export async function getStaticPaths() {
   const skills = await loadSkills();
@@ -31,7 +32,7 @@ const contributorsLine = skill.contributors.length === 0
 <Base title={`${skill.name} — Stencil Plugin`}>
   <article class="skill-page container-narrow">
     <header class="skill-hero">
-      <p class="eyebrow"><a href="/plugin/" class="back">← Plugin</a></p>
+      <p class="eyebrow"><a href={url('/plugin/')} class="back">← Plugin</a></p>
       <div class="head-row">
         <span class="kind mono">{skill.kind}</span>
         <StatusBadge status={skill.status} size="md" />
@@ -53,7 +54,7 @@ const contributorsLine = skill.contributors.length === 0
           <div>
             <dt>Source essay</dt>
             <dd>
-              <a href={`/journal/${sourceArticle.id}/`}>{sourceArticle.data.title}</a>
+              <a href={url(`/journal/${sourceArticle.id}/`)}>{sourceArticle.data.title}</a>
             </dd>
           </div>
         )}
@@ -70,7 +71,7 @@ const contributorsLine = skill.contributors.length === 0
     <div class="skill-body prose" set:html={bodyHtml} />
 
     <footer class="skill-foot">
-      <a href="/plugin/" class="back-link mono">← All skills</a>
+      <a href={url('/plugin/')} class="back-link mono">← All skills</a>
     </footer>
   </article>
 </Base>

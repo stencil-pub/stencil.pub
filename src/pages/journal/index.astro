@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
 
 const articles = (await getCollection('articles')).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime(),
@@ -27,7 +28,7 @@ const articles = (await getCollection('articles')).sort(
             <div class="post-body">
               <p class="vol-line mono">Vol. {article.data.volume} · No. {article.data.issue}</p>
               <h2 class="post-title">
-                <a href={`/journal/${article.id}/`}>{article.data.title}</a>
+                <a href={url(`/journal/${article.id}/`)}>{article.data.title}</a>
               </h2>
               {article.data.subtitle && <p class="post-subtitle">{article.data.subtitle}</p>}
               <p class="post-blurb muted">{article.data.abstract}</p>

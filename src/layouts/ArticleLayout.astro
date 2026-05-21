@@ -3,6 +3,7 @@ import Base from './Base.astro';
 import CitationBlock from '../components/CitationBlock.astro';
 import ShareActions from '../components/ShareActions.astro';
 import JournalLine from '../components/JournalLine.astro';
+import { url } from '../lib/url';
 
 interface Props {
   title: string;
@@ -96,7 +97,7 @@ const shareText = `${title} — ${subtitle ?? abstract.slice(0, 140)}`;
     </div>
 
     <footer class="post-footer container-narrow">
-      <a href="/journal/" class="back-link mono">← Back to the Journal</a>
+      <a href={url('/journal/')} class="back-link mono">← Back to the Journal</a>
     </footer>
   </article>
 </Base>

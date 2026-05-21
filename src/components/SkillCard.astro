@@ -1,5 +1,6 @@
 ---
 import StatusBadge from './StatusBadge.astro';
+import { url } from '../lib/url';
 
 interface Props {
   id: string;
@@ -14,7 +15,7 @@ interface Props {
 const { id, name, kind, physicsDomain, status, summary, contributors } = Astro.props;
 ---
 
-<a class="skill-card" href={`/plugin/${id}/`}>
+<a class="skill-card" href={url(`/plugin/${id}/`)}>
   <div class="skill-card-head">
     <span class="kind mono">{kind}</span>
     <StatusBadge status={status} />

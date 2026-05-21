@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
 ---
 
 <Base title="About — Stencil">
@@ -15,7 +16,7 @@ import Base from '../layouts/Base.astro';
     </p>
 
     <p>
-      It is also a community-owned <a href="/plugin/">Claude plugin</a>. Skills, atoms,
+      It is also a community-owned <a href={url('/plugin/')}>Claude plugin</a>. Skills, atoms,
       and reports submitted alongside essays accumulate into one open artifact —
       the Simulation Organism — that any Claude Code user can install and any
       contributor can refine.

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import { url } from '../lib/url';
 
 interface Citation {
   title: string;
@@ -84,7 +85,7 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
         {citation.publisher && <meta name="citation_publisher" content={citation.publisher} />}
       </>
     )}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <title>{title}</title>
   </head>
   <body>

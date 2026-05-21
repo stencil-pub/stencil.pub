@@ -1,0 +1,207 @@
+---
+import Base from '../../layouts/Base.astro';
+import StatusBadge from '../../components/StatusBadge.astro';
+import EditOnGitHub from '../../components/EditOnGitHub.astro';
+import { loadSkills } from '../../lib/fetchSkills';
+import { marked } from 'marked';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const skills = await loadSkills();
+  return skills.map((skill) => ({
+    params: { slug: skill.id },
+    props: { skill },
+  }));
+}
+
+const { skill } = Astro.props;
+
+const articles = await getCollection('articles');
+const sourceArticle = skill.source_article
+  ? articles.find((a) => a.id === skill.source_article)
+  : undefined;
+
+const bodyHtml = marked.parse(skill.body, { async: false }) as string;
+
+const contributorsLine = skill.contributors.length === 0
+  ? null
+  : skill.contributors.map((c) => `@${c}`).join(' · ');
+---
+
+<Base title={`${skill.name} — Stencil Plugin`}>
+  <article class="skill-page container-narrow">
+    <header class="skill-hero">
+      <p class="eyebrow"><a href="/plugin/" class="back">← Plugin</a></p>
+      <div class="head-row">
+        <span class="kind mono">{skill.kind}</span>
+        <StatusBadge status={skill.status} size="md" />
+      </div>
+      <h1 class="skill-title">{skill.name}</h1>
+      <p class="skill-summary">{skill.summary}</p>
+      <dl class="skill-meta mono">
+        <div>
+          <dt>Domain</dt>
+          <dd>{skill.physics_domain.replace(/-/g, ' ')}</dd>
+        </div>
+        {contributorsLine && (
+          <div>
+            <dt>Contributors</dt>
+            <dd>{contributorsLine}</dd>
+          </div>
+        )}
+        {sourceArticle && (
+          <div>
+            <dt>Source essay</dt>
+            <dd>
+              <a href={`/journal/${sourceArticle.id}/`}>{sourceArticle.data.title}</a>
+            </dd>
+          </div>
+        )}
+        {skill.tags.length > 0 && (
+          <div>
+            <dt>Tags</dt>
+            <dd>{skill.tags.join(' · ')}</dd>
+          </div>
+        )}
+      </dl>
+      <EditOnGitHub slug={skill.id} />
+    </header>
+
+    <div class="skill-body prose" set:html={bodyHtml} />
+
+    <footer class="skill-foot">
+      <a href="/plugin/" class="back-link mono">← All skills</a>
+    </footer>
+  </article>
+</Base>
+
+<style is:global>
+  .skill-page {
+    padding-block: var(--s-16) var(--s-24);
+  }
+  .skill-hero { margin-bottom: var(--s-8); }
+  .back {
+    color: var(--ink-muted);
+    background-image: none;
+  }
+  .back:hover { color: var(--accent); }
+  .head-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-block: var(--s-4) var(--s-3);
+  }
+  .head-row .kind {
+    font-size: 0.74rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .skill-title {
+    font-size: clamp(2rem, 4.4vw, 3rem);
+    line-height: 1.05;
+    margin-bottom: var(--s-4);
+  }
+  .skill-summary {
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 60ch;
+    margin-bottom: var(--s-6);
+    font-style: italic;
+  }
+  .skill-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--s-3);
+    padding-block: var(--s-4);
+    border-top: 1px solid var(--hairline);
+    border-bottom: 1px solid var(--hairline);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
+  .skill-meta dt {
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.68rem;
+    color: var(--ink-dim);
+    margin-bottom: var(--s-1);
+  }
+  .skill-meta dd {
+    color: var(--ink);
+    margin: 0;
+  }
+  .skill-meta a { color: var(--accent); background-image: none; }
+
+  .skill-body {
+    padding-block: var(--s-8);
+    max-width: 68ch;
+  }
+  .skill-body h1, .skill-body h2, .skill-body h3 {
+    color: var(--ink-strong);
+  }
+  .skill-body h2 {
+    font-size: clamp(1.5rem, 2.6vw, 1.95rem);
+    margin-top: var(--s-10);
+    margin-bottom: var(--s-4);
+  }
+  .skill-body h3 {
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    margin-top: var(--s-6);
+    margin-bottom: var(--s-3);
+  }
+  .skill-body p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: var(--s-4);
+    max-width: 62ch;
+  }
+  .skill-body ul, .skill-body ol {
+    margin: 0 0 var(--s-5) var(--s-6);
+  }
+  .skill-body li {
+    margin-bottom: var(--s-2);
+    line-height: 1.65;
+  }
+  .skill-body code {
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    color: var(--accent);
+    background: rgba(230, 162, 60, 0.06);
+    padding: 0.05em 0.32em;
+    border-radius: 2px;
+  }
+  .skill-body pre {
+    background: var(--bg-elevated);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    padding: var(--s-4);
+    overflow-x: auto;
+    margin-bottom: var(--s-5);
+  }
+  .skill-body pre code {
+    background: none;
+    color: var(--ink);
+    padding: 0;
+  }
+  .skill-body blockquote {
+    border-left: 2px solid var(--accent);
+    padding-left: var(--s-4);
+    color: var(--ink-muted);
+    font-style: italic;
+    margin: var(--s-5) 0;
+  }
+
+  .skill-foot {
+    padding-top: var(--s-8);
+    border-top: 1px solid var(--hairline);
+  }
+  .back-link {
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    background-image: none;
+  }
+  .back-link:hover { color: var(--accent); }
+</style>

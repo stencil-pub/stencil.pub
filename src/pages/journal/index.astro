@@ -1,0 +1,122 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+---
+
+<Base title="The Journal — Stencil">
+  <section class="page container-wide">
+    <p class="eyebrow">Stencil · Journal</p>
+    <h1 class="page-title">Essays.</h1>
+    <p class="page-lede">
+      Paradigm notes, design proposals, and contrarian takes on physics simulation
+      and the architectures emerging at the intersection of AI and the physical
+      world. All open. All citable.
+    </p>
+
+    {articles.length === 0 ? (
+      <p class="muted">No essays yet. Check back soon.</p>
+    ) : (
+      <ol class="post-list">
+        {articles.map((article) => (
+          <li class="post-row">
+            <span class="post-date mono">{article.data.dateLabel}</span>
+            <div class="post-body">
+              <p class="vol-line mono">Vol. {article.data.volume} · No. {article.data.issue}</p>
+              <h2 class="post-title">
+                <a href={`/journal/${article.id}/`}>{article.data.title}</a>
+              </h2>
+              {article.data.subtitle && <p class="post-subtitle">{article.data.subtitle}</p>}
+              <p class="post-blurb muted">{article.data.abstract}</p>
+              <p class="post-meta-line mono">
+                {article.data.authors.join(', ')} · {article.data.readingTime} min read
+                {article.data.doi && (<><span>&nbsp;·&nbsp;</span><span>DOI {article.data.doi}</span></>)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--s-16) var(--s-24);
+  }
+  .page-title {
+    font-size: clamp(2.6rem, 6vw, 4.8rem);
+    margin: var(--s-3) 0 var(--s-6);
+  }
+  .page-lede {
+    font-size: 1.15rem;
+    line-height: 1.55;
+    color: var(--ink-muted);
+    max-width: 56ch;
+    margin-bottom: var(--s-12);
+  }
+  .post-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .post-row {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) 8fr;
+    gap: var(--s-8);
+    padding: var(--s-8) 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .post-row:last-child { border-bottom: 1px solid var(--hairline); }
+  .post-date {
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    align-self: start;
+  }
+  .vol-line {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: var(--s-2);
+  }
+  .post-body .post-title {
+    font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+    margin: 0 0 var(--s-3);
+    max-width: 26ch;
+  }
+  .post-body .post-title a {
+    color: var(--ink);
+    background-image: none;
+  }
+  .post-body .post-title a:hover { color: var(--accent); }
+  .post-body .post-subtitle {
+    font-size: 1.05rem;
+    color: var(--ink-muted);
+    line-height: 1.5;
+    margin: 0 0 var(--s-3);
+    font-style: italic;
+    max-width: 58ch;
+  }
+  .post-blurb {
+    font-size: 0.98rem;
+    line-height: 1.55;
+    max-width: 62ch;
+    margin: 0 0 var(--s-3);
+  }
+  .post-meta-line {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+
+  @media (max-width: 640px) {
+    .post-row { grid-template-columns: 1fr; gap: var(--s-2); }
+  }
+</style>

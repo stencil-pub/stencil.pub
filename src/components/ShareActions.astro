@@ -1,0 +1,91 @@
+---
+interface Props {
+  canonicalUrl: string;
+  shareText: string;
+  bibtex?: string;
+}
+const { canonicalUrl, shareText, bibtex } = Astro.props;
+
+const linkedinHref = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(canonicalUrl)}`;
+const xHref = `https://x.com/intent/post?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(canonicalUrl)}`;
+---
+
+<aside class="post-actions container-narrow">
+  <p class="actions-label mono">Share · cite · export</p>
+  <div class="actions-row">
+    <a class="action-btn" href={linkedinHref} target="_blank" rel="noopener" aria-label="Share on LinkedIn">
+      <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.84v1.64h.05c.53-1 1.84-2.06 3.78-2.06 4.04 0 4.79 2.66 4.79 6.12V21h-4v-5.56c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94V21H9z"/>
+      </svg>
+      LinkedIn
+    </a>
+    <a class="action-btn" href={xHref} target="_blank" rel="noopener" aria-label="Share on X">
+      <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+      X
+    </a>
+    {bibtex && (
+      <button id="cite-btn" type="button" class="action-btn" data-bibtex={bibtex}>
+        <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 4 L3 8 L3 20 L9 20 L9 12 L5 12 M18 4 L15 8 L15 20 L21 20 L21 12 L17 12"/>
+        </svg>
+        <span class="btn-label">Copy BibTeX</span>
+      </button>
+    )}
+    <button id="pdf-btn" type="button" class="action-btn" aria-label="Export this essay as a PDF (uses your browser's print dialog)">
+      <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 3 L12 15 M7 10 L12 15 L17 10 M4 20 L20 20"/>
+      </svg>
+      <span class="btn-label">Export PDF</span>
+    </button>
+    <button id="link-btn" type="button" class="action-btn" data-url={canonicalUrl}>
+      <svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M10 14a3 3 0 0 0 4.2 0l3-3a3 3 0 0 0-4.2-4.2l-1 1M14 10a3 3 0 0 0-4.2 0l-3 3a3 3 0 0 0 4.2 4.2l1-1"/>
+      </svg>
+      <span class="btn-label">Copy link</span>
+    </button>
+  </div>
+</aside>
+
+<script is:inline>
+  (function () {
+    function flash(btn, label) {
+      var span = btn.querySelector('.btn-label');
+      if (!span) return;
+      var orig = span.textContent;
+      span.textContent = label;
+      btn.classList.add('is-copied');
+      setTimeout(function () {
+        span.textContent = orig;
+        btn.classList.remove('is-copied');
+      }, 1500);
+    }
+    var cite = document.getElementById('cite-btn');
+    if (cite) {
+      cite.addEventListener('click', function () {
+        var text = cite.getAttribute('data-bibtex') || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { flash(cite, 'Copied'); });
+        } else {
+          window.prompt('Copy BibTeX:', text);
+        }
+      });
+    }
+    var link = document.getElementById('link-btn');
+    if (link) {
+      link.addEventListener('click', function () {
+        var text = link.getAttribute('data-url') || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { flash(link, 'Copied'); });
+        } else {
+          window.prompt('Copy link:', text);
+        }
+      });
+    }
+    var pdf = document.getElementById('pdf-btn');
+    if (pdf) {
+      pdf.addEventListener('click', function () { window.print(); });
+    }
+  })();
+</script>

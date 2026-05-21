@@ -1,0 +1,58 @@
+---
+const template = `---
+id: your-skill-slug
+name: Your Skill Name
+kind: skill
+physics_domain: general
+status: draft
+contributors: ["your-github-username"]
+source_article: ""
+summary: >
+  One or two sentences describing what this skill does.
+plugin_repo_path: skills/your-skill-slug.md
+tags: []
+created: ${new Date().toISOString().slice(0, 10)}
+---
+
+# Your Skill Name
+
+Describe what this skill does, when to use it, and how the agent should reason with it.
+
+## When to use
+
+## How it works
+
+## Examples
+
+## References
+`;
+
+const url = `https://github.com/stencil-pub/stencil/new/main?filename=skills/your-skill-slug.md&value=${encodeURIComponent(template)}`;
+---
+
+<a class="propose-btn mono" href={url} target="_blank" rel="noopener">
+  <span>Propose a skill</span>
+  <span aria-hidden="true">↗</span>
+</a>
+
+<style>
+  .propose-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 1.5rem;
+    border: 1px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+    background-image: none;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: background 0.25s var(--ease-out), color 0.25s var(--ease-out);
+  }
+  .propose-btn:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+</style>

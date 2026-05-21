@@ -1,0 +1,61 @@
+---
+interface Props {
+  status: 'draft' | 'community-validated' | 'iron-law';
+  size?: 'sm' | 'md';
+}
+const { status, size = 'sm' } = Astro.props;
+
+const labels: Record<string, string> = {
+  'draft': 'Draft',
+  'community-validated': 'Community-validated',
+  'iron-law': 'Iron law',
+};
+---
+
+<span class:list={["status-badge", `status-${status}`, `size-${size}`]}>
+  <span class="status-dot" aria-hidden="true"></span>
+  {labels[status]}
+</span>
+
+<style>
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.55rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 2px;
+    color: var(--ink-muted);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .size-md {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.7rem;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .status-draft .status-dot { background: var(--status-draft); }
+  .status-community-validated {
+    color: var(--status-community);
+    border-color: rgba(76, 201, 240, 0.4);
+  }
+  .status-community-validated .status-dot {
+    background: var(--status-community);
+    box-shadow: 0 0 8px rgba(76, 201, 240, 0.4);
+  }
+  .status-iron-law {
+    color: var(--status-iron-law);
+    border-color: rgba(230, 162, 60, 0.5);
+  }
+  .status-iron-law .status-dot {
+    background: var(--status-iron-law);
+    box-shadow: 0 0 8px rgba(230, 162, 60, 0.5);
+  }
+</style>

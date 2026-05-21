@@ -1,0 +1,14 @@
+---
+interface Props {
+  doi?: string;
+}
+const { doi } = Astro.props;
+const doiUrl = doi ? `https://doi.org/${doi}` : null;
+---
+
+{doi && doiUrl && (
+  <p class="post-doi mono">
+    <span class="doi-label">DOI</span>
+    <a href={doiUrl} target="_blank" rel="noopener">{doi}</a>
+  </p>
+)}

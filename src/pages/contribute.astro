@@ -1,0 +1,99 @@
+---
+import Base from '../layouts/Base.astro';
+import ProposeSkill from '../components/ProposeSkill.astro';
+---
+
+<Base title="Contribute — Stencil">
+  <section class="page container-narrow">
+    <p class="eyebrow">Contribute</p>
+    <h1 class="page-title">Send us your essay — and what it built.</h1>
+
+    <p>
+      Stencil is small, deliberate, and open. We're growing it on purpose. Open
+      submissions for new essays start <strong>Q3 2026</strong> — until then, contributions
+      go through direct conversation.
+    </p>
+
+    <h2>If you have an essay in mind</h2>
+    <p>
+      Email <a href="mailto:p.a.mistani@gmail.com">p.a.mistani@gmail.com</a> with a short
+      pitch — one paragraph on the idea, one paragraph on what you'd build alongside
+      it (a skill? a benchmark? a small experiment?). We'll talk about scope, format,
+      DOI minting, and how the skill fits the plugin's namespace.
+    </p>
+
+    <h2>If you want to contribute a skill</h2>
+    <p>
+      Anyone can propose a skill on the <a href="https://github.com/stencil-pub/stencil" target="_blank" rel="noopener">plugin repo</a>.
+      Click <em>Propose a skill</em> below to open the GitHub new-file UI with a
+      frontmatter template. Edit, commit, open a PR — the maintainers review,
+      sometimes ask for revisions, and merge. Once merged, your skill appears in the
+      <a href="/plugin/">registry</a> here, attributed to you.
+    </p>
+
+    <div class="cta">
+      <ProposeSkill />
+    </div>
+
+    <h2>What we publish</h2>
+    <ul>
+      <li><strong>Paradigm notes</strong> — position arguments about how simulation should be built.</li>
+      <li><strong>Design proposals</strong> — concrete architectures, numerical methods, or operating models.</li>
+      <li><strong>Contrarian takes</strong> — arguments that the consensus is wrong, with evidence.</li>
+      <li><strong>Experiment reports</strong> — small, sharp investigations whose result improves a skill or atom.</li>
+    </ul>
+
+    <h2>What we don't publish</h2>
+    <p>
+      Generic literature reviews. Marketing for proprietary tools. Anything that
+      could just as well live on Medium. We publish work that <em>moves a
+      skill</em> — that you'd be willing to write into a plugin everyone can use.
+    </p>
+
+    <h2>Early collaborators</h2>
+    <p>
+      The <a href="https://github.com/stencil-pub/stencil/discussions" target="_blank" rel="noopener">plugin discussions</a>
+      are open for anyone who wants to talk through a skill idea before formalizing it.
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--s-16) var(--s-24);
+  }
+  .page-title {
+    font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+    line-height: 1.05;
+    margin: var(--s-3) 0 var(--s-8);
+    max-width: 22ch;
+  }
+  .page p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: var(--s-5);
+    max-width: 62ch;
+  }
+  .page h2 {
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    margin: var(--s-10) 0 var(--s-4);
+  }
+  .page ul {
+    list-style: none;
+    padding: 0;
+    margin-bottom: var(--s-5);
+  }
+  .page li {
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--hairline);
+    font-size: 1.02rem;
+    color: var(--ink);
+    max-width: 62ch;
+  }
+  .page li:last-child { border-bottom: 1px solid var(--hairline); }
+  .page li strong { color: var(--ink-strong); }
+  .cta {
+    margin-block: var(--s-8) var(--s-12);
+  }
+</style>

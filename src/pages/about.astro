@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="About — Stencil">
+  <section class="page container-narrow">
+    <p class="eyebrow">About</p>
+    <h1 class="page-title">An open journal — and a plugin.</h1>
+
+    <p>
+      Stencil is a community-owned journal of paradigm notes, design proposals, and
+      contrarian takes on the architectures, numerical methods, and operating
+      models worth exploring in physics simulation, scientific computing, and the
+      intersections of AI with the physical world.
+    </p>
+
+    <p>
+      It is also a community-owned <a href="/plugin/">Claude plugin</a>. Skills, atoms,
+      and reports submitted alongside essays accumulate into one open artifact —
+      the Simulation Organism — that any Claude Code user can install and any
+      contributor can refine.
+    </p>
+
+    <h2>How it works</h2>
+    <p>
+      Authors publish under their own names. Source files, diagrams, and data are
+      open by default. Citations resolve to permanent DOIs minted on Zenodo. Skills
+      live in the plugin repository as plain markdown; the website renders them and
+      links contributors back to the source.
+    </p>
+
+    <h2>License</h2>
+    <p>
+      Essays and skill markdown are <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY-4.0</a>.
+      Plugin source code is MIT. Authors retain copyright; the license is the grant.
+    </p>
+
+    <h2>Founders</h2>
+    <p>
+      Stencil grew out of <a href="https://pouriamistani.com/blog/toward-a-simulation-ai-organism/" target="_blank" rel="noopener">Pouria Mistani's</a>
+      personal journal — also called Stencil — and was incorporated as a community
+      venue in May 2026. The personal Stencil at <a href="https://pouriamistani.com/blog/" target="_blank" rel="noopener">pouriamistani.com/blog</a>
+      continues alongside this one.
+    </p>
+
+    <h2>The name</h2>
+    <p class="aside">
+      <em>In numerical methods, a stencil is the small, deliberate pattern of grid
+      points a solver uses to approximate a derivative — local, geometric, with the
+      whole continuum hanging from a handful of decisions. Every essay here is an
+      attempt at one.</em>
+    </p>
+
+    <h2>Contact</h2>
+    <p>
+      <a href="mailto:p.a.mistani@gmail.com">p.a.mistani@gmail.com</a> ·
+      <a href="https://github.com/stencil-pub" target="_blank" rel="noopener">github.com/stencil-pub</a>
+    </p>
+  </section>
+</Base>
+
+<style>
+  .page {
+    padding-block: var(--s-16) var(--s-24);
+  }
+  .page-title {
+    font-size: clamp(2.2rem, 4.6vw, 3.4rem);
+    line-height: 1.05;
+    margin: var(--s-3) 0 var(--s-8);
+    max-width: 22ch;
+  }
+  .page p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: var(--s-5);
+    max-width: 62ch;
+  }
+  .page h2 {
+    font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+    margin: var(--s-10) 0 var(--s-4);
+  }
+  .page .aside {
+    color: var(--ink-muted);
+    font-style: italic;
+    padding-left: var(--s-5);
+    border-left: 1px solid var(--hairline-strong);
+    max-width: 56ch;
+  }
+</style>

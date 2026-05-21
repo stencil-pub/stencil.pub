@@ -1,0 +1,51 @@
+---
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const editUrl = `https://github.com/stencil-pub/stencil/edit/main/skills/${slug}.md`;
+const historyUrl = `https://github.com/stencil-pub/stencil/commits/main/skills/${slug}.md`;
+const discussUrl = `https://github.com/stencil-pub/stencil/discussions`;
+---
+
+<div class="edit-row">
+  <a class="edit-btn mono" href={editUrl} target="_blank" rel="noopener">
+    <span>Edit on GitHub</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="edit-btn mono" href={historyUrl} target="_blank" rel="noopener">
+    <span>History</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+  <a class="edit-btn mono" href={discussUrl} target="_blank" rel="noopener">
+    <span>Discuss</span>
+    <span aria-hidden="true">↗</span>
+  </a>
+</div>
+
+<style>
+  .edit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-block: var(--s-6);
+  }
+  .edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.95rem;
+    border: 1px solid var(--hairline-strong);
+    background: transparent;
+    color: var(--ink);
+    background-image: none;
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+  .edit-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+</style>

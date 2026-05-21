@@ -1,0 +1,90 @@
+---
+import StatusBadge from './StatusBadge.astro';
+
+interface Props {
+  id: string;
+  name: string;
+  kind: 'skill' | 'atom' | 'report';
+  physicsDomain: string;
+  status: 'draft' | 'community-validated' | 'iron-law';
+  summary: string;
+  contributors: string[];
+  sourceArticle?: string;
+}
+const { id, name, kind, physicsDomain, status, summary, contributors } = Astro.props;
+---
+
+<a class="skill-card" href={`/plugin/${id}/`}>
+  <div class="skill-card-head">
+    <span class="kind mono">{kind}</span>
+    <StatusBadge status={status} />
+  </div>
+  <h3 class="skill-name">{name}</h3>
+  <p class="skill-summary">{summary}</p>
+  <div class="skill-foot">
+    <span class="domain mono">{physicsDomain.replace(/-/g, ' ')}</span>
+    {contributors.length > 0 && (
+      <span class="contributors mono">{contributors.length} {contributors.length === 1 ? 'contributor' : 'contributors'}</span>
+    )}
+  </div>
+</a>
+
+<style>
+  .skill-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-5);
+    border: 1px solid var(--hairline);
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.01);
+    background-image: none;
+    color: var(--ink);
+    transition: border-color 0.25s var(--ease-out), background 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+    text-decoration: none;
+    height: 100%;
+  }
+  .skill-card:hover {
+    border-color: var(--hairline-strong);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--ink);
+  }
+  .skill-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+  .kind {
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .skill-name {
+    font-size: 1.25rem;
+    line-height: 1.25;
+    color: var(--ink-strong);
+    margin: 0;
+  }
+  .skill-summary {
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink-muted);
+    margin: 0;
+    flex-grow: 1;
+  }
+  .skill-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--hairline);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .skill-foot .domain { color: var(--ink-muted); }
+</style>

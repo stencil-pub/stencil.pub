@@ -1,0 +1,19 @@
+---
+interface Props {
+  volume: number;
+  issue: number;
+  monthLabel: string;
+  canonicalUrl: string;
+  doi?: string;
+}
+const { volume, issue, monthLabel, canonicalUrl, doi } = Astro.props;
+const cleanUrl = canonicalUrl.replace(/^https?:\/\//, '');
+---
+
+<p class="print-only print-journal-line">
+  Stencil &nbsp;·&nbsp; Vol. {volume} &nbsp;·&nbsp; No. {issue} &nbsp;·&nbsp; {monthLabel}
+</p>
+<p class="print-only print-source-line">
+  An open journal of physics simulation &nbsp;·&nbsp; {cleanUrl}
+  {doi && (<><span>&nbsp;·&nbsp;</span><span>doi.org/{doi}</span></>)}
+</p>

@@ -37,6 +37,12 @@ jobs:
         run: node scripts/sync-skills.mjs
 
       - name: Build
+        env:
+          # Pre-domain: ship to stencil-pub.github.io/stencil.pub/.
+          # When custom domain is wired, remove these two env lines and the
+          # site/base defaults in astro.config.mjs will take over.
+          SITE_URL: https://stencil-pub.github.io
+          SITE_BASE: /stencil.pub
         run: npx astro build
 
       - name: Upload artifact

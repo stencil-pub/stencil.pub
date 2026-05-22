@@ -1,47 +1,39 @@
 ---
-// Community-themed adaptation of the personal Stencil manifesto.
 import { url } from '../lib/url';
 ---
 
 <section class="manifesto container-narrow">
   <p class="eyebrow">Manifesto</p>
   <h2 class="manifesto-headline">
-    Walking around <em>the middleman.</em>
+    Publishing for <em>the era of agents.</em>
   </h2>
   <div class="manifesto-body">
     <p>
-      Stencil is free. It has no paywall, no editorial board, no submission queue, no
-      impact-factor anxiety, and no advertisement. It will stay that way.
+      Agents are now responsible for most of what gets built. Code is mostly
+      written by them. They should be able to run physical simulations too — and
+      very soon, they will. Scientific publishing, the practice of writing things
+      down so others can build on them, has to re-ground around this.
     </p>
     <p>
-      The institutions that mediate scientific discourse have done good work in their day.
-      They have also drifted somewhere that no longer serves the writer or the reader.
-      Commercial publishers extract billions in subscription fees from publicly funded
-      science. "Open access" routes charge authors thousands of dollars per paper for the
-      privilege of being read. Editorial boards decide which ideas are worth circulating;
-      the safe, the consensus-friendly, and the easy-to-cite win, and contrarian work is
-      filtered out before it reaches the people who would build on it.
+      A publication is worthwhile to the extent it raises the capability of the
+      models and coding agents now doing the work. Everything else is filing.
+      Stencil exists to make that explicit: every essay carries the skills,
+      atoms, and verifiable reports its author chose to share.
     </p>
     <p>
-      We don't think this calls for overthrowing anything. We think it calls for
-      <em>walking around it</em> — together. Stencil is what happens when essays,
-      reusable skills, and the experiments behind them all live in the open, under their
-      authors' names, building on each other in public.
-    </p>
-    <p>
-      In a free market of ideas, the right correction for a bad essay is a better essay.
-      The right response to a flawed paradigm is an alternative paradigm — published
-      openly, named openly, and tested in the open. No gatekeeper required.
+      Those artifacts accumulate. The article is read by humans; its companion
+      plugin is installed by agents. Reading teaches one; the plugin teaches the
+      other. The journal compounds, in the open, into a community-owned,
+      versioned, attributed <a href={url('/plugin/')}>Simulation Organism</a>.
     </p>
     <p class="manifesto-invite">
-      <strong>Stencil is also a plugin.</strong> Every essay can carry the skills,
-      atoms, and reports its author chose to share — and those artifacts accumulate
-      into one community-owned, open-source
-      <a href={url('/plugin/')}>Simulation Organism</a>: a Claude Code plugin
-      today, Codex and other coding agents to follow.
+      <strong>Stencil is the first community-owned journal designed for this</strong>
+      — Claude Code today, Codex and other coding agents to follow. If you have
+      an essay that moves a skill, write it. If you have a skill that needs an
+      essay, write it. The plugin grows one contribution at a time.
     </p>
     <p class="manifesto-coda">
-      The middleman has had a long run. Time for the rest of us to write — and build.
+      Publish what gets built.
     </p>
   </div>
 </section>
@@ -67,6 +59,8 @@ import { url } from '../lib/url';
     max-width: 62ch;
   }
   .manifesto-body p em { color: var(--accent); }
+  .manifesto-body p a { color: var(--accent); background-image: none; }
+  .manifesto-body p a:hover { color: var(--ink); }
   .manifesto-invite {
     margin-top: var(--s-8);
     padding-top: var(--s-6);
@@ -74,8 +68,6 @@ import { url } from '../lib/url';
     color: var(--ink) !important;
   }
   .manifesto-invite strong { color: var(--ink-strong); }
-  .manifesto-invite a { color: var(--accent); background-image: none; }
-  .manifesto-invite a:hover { color: var(--ink); }
   .manifesto-coda {
     margin-top: var(--s-6);
     font-style: italic;

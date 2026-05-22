@@ -4,7 +4,7 @@
 @import 'katex/dist/katex.min.css';
 
 :root {
-  /* Color — deep field (ported from personal Stencil) */
+  /* Color — deep field (default / dark) */
   --bg: #0B0C0F;
   --bg-elevated: #14161B;
   --bg-veil: rgba(11, 12, 15, 0.72);
@@ -17,11 +17,15 @@
 
   --accent: #E6A23C;       /* burnt amber */
   --accent-hot: #FF6B35;   /* sodium glow */
+  --accent-tint: rgba(230, 162, 60, 0.06);
 
   --hairline: rgba(242, 239, 232, 0.08);
   --hairline-strong: rgba(242, 239, 232, 0.18);
 
-  /* Skill-status tones — stencil.pub additions */
+  --surface-tint: rgba(255, 255, 255, 0.02);
+  --surface-tint-strong: rgba(255, 255, 255, 0.025);
+
+  /* Skill-status tones */
   --status-draft: #5C5852;
   --status-community: #4CC9F0;
   --status-iron-law: #E6A23C;
@@ -54,6 +58,40 @@
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-in:  cubic-bezier(0.7, 0.2, 1, 0.8);
 }
+
+/* Light theme — printed-essay palette. Same publication, different paper. */
+:root[data-theme="light"] {
+  --bg: #FAF7F0;
+  --bg-elevated: #FFFFFF;
+  --bg-veil: rgba(250, 247, 240, 0.82);
+
+  --ink: #1A1814;
+  --ink-strong: #050402;
+  --ink-muted: #4A4640;
+  --ink-dim: #8A857C;
+  --ink-dimmer: #C8C5BE;
+
+  --accent: #8A4A00;
+  --accent-hot: #C44818;
+  --accent-tint: rgba(138, 74, 0, 0.07);
+
+  --hairline: rgba(26, 24, 20, 0.10);
+  --hairline-strong: rgba(26, 24, 20, 0.22);
+
+  --surface-tint: rgba(26, 24, 20, 0.025);
+  --surface-tint-strong: rgba(26, 24, 20, 0.045);
+
+  --status-draft: #8A857C;
+  --status-community: #1A6A8A;
+  --status-iron-law: #8A4A00;
+}
+
+/* Hide the noise texture on light — it reads as visible grit on paper */
+:root[data-theme="light"] body::before { display: none; }
+
+/* Smooth fade when toggling themes */
+html { transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out); }
+body { transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out); }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }

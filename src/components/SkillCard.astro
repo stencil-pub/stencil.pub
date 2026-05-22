@@ -38,7 +38,7 @@ const { id, name, kind, physicsDomain, status, summary, contributors } = Astro.p
     padding: var(--s-5);
     border: 1px solid var(--hairline);
     border-radius: 4px;
-    background: rgba(255, 255, 255, 0.01);
+    background: var(--surface-tint);
     background-image: none;
     color: var(--ink);
     transition: border-color 0.25s var(--ease-out), background 0.25s var(--ease-out), transform 0.25s var(--ease-out);
@@ -47,7 +47,7 @@ const { id, name, kind, physicsDomain, status, summary, contributors } = Astro.p
   }
   .skill-card:hover {
     border-color: var(--hairline-strong);
-    background: rgba(255, 255, 255, 0.025);
+    background: var(--surface-tint-strong);
     color: var(--ink);
   }
   .skill-card-head {

@@ -45,6 +45,20 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
 <!doctype html>
 <html lang="en">
   <head>
+    {/* No-flash theme init. MUST run before any styles. */}
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem('stencil-theme');
+          document.documentElement.setAttribute(
+            'data-theme',
+            t === 'light' ? 'light' : 'dark'
+          );
+        } catch (_) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />

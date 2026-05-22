@@ -26,6 +26,33 @@ const links = [
           </a>
         );
       })}
+      <button
+        id="theme-toggle"
+        type="button"
+        class="theme-toggle"
+        aria-label="Toggle light / dark theme"
+        title="Toggle light / dark theme"
+      >
+        <svg class="theme-icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.2" fill="currentColor"></circle>
+          <g stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="12" y1="2.4" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="21.6"></line>
+            <line x1="2.4" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="21.6" y2="12"></line>
+            <line x1="5.2" y1="5.2" x2="7" y2="7"></line>
+            <line x1="17" y1="17" x2="18.8" y2="18.8"></line>
+            <line x1="5.2" y1="18.8" x2="7" y2="17"></line>
+            <line x1="17" y1="7" x2="18.8" y2="5.2"></line>
+          </g>
+        </svg>
+        <svg class="theme-icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            d="M21 13.5A8.5 8.5 0 0 1 10.5 3a8.5 8.5 0 1 0 10.5 10.5z"
+          ></path>
+        </svg>
+      </button>
     </nav>
   </div>
 </header>
@@ -94,9 +121,41 @@ const links = [
     text-decoration-thickness: 1px;
   }
 
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    border-radius: 4px;
+    transition: color 0.2s var(--ease-out), background 0.2s var(--ease-out);
+    margin-left: -0.5rem;
+  }
+  .theme-toggle:hover {
+    color: var(--accent);
+    background: var(--surface-tint);
+  }
+  .theme-icon {
+    width: 16px;
+    height: 16px;
+    display: none;
+  }
+  /* Dark default → show sun (click to go light) */
+  :root .theme-toggle .icon-sun { display: block; }
+  :root .theme-toggle .icon-moon { display: none; }
+  /* Light explicit → show moon (click to go dark) */
+  :root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+  :root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
   @media (max-width: 640px) {
     .nav-links { gap: 1.25rem; }
     .nav-link { font-size: 0.68rem; }
+    .theme-toggle { margin-left: 0; }
   }
 </style>
 
@@ -109,5 +168,24 @@ const links = [
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+  }
+
+  // Theme toggle. Initial value is set by an inline script in Base.astro <head>
+  // (see no-flash script) so we don't have to handle the case where data-theme
+  // is missing here — but be defensive anyway.
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const next = current === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem('stencil-theme', next);
+      } catch {
+        // localStorage unavailable (e.g., private mode) — choice won't persist
+        // across reloads. Fine for this session.
+      }
+    });
   }
 </script>

@@ -4,31 +4,31 @@
 @import 'katex/dist/katex.min.css';
 
 :root {
-  /* Color — deep field (default / dark) */
-  --bg: #0B0C0F;
-  --bg-elevated: #14161B;
-  --bg-veil: rgba(11, 12, 15, 0.72);
+  /* Color — printed-essay palette (default / light) */
+  --bg: #FAF7F0;
+  --bg-elevated: #FFFFFF;
+  --bg-veil: rgba(250, 247, 240, 0.82);
 
-  --ink: #F2EFE8;
-  --ink-strong: #FFFCF4;
-  --ink-muted: #A8A39A;
-  --ink-dim: #5C5852;
-  --ink-dimmer: #2A2926;
+  --ink: #1A1814;
+  --ink-strong: #050402;
+  --ink-muted: #4A4640;
+  --ink-dim: #8A857C;
+  --ink-dimmer: #C8C5BE;
 
-  --accent: #E6A23C;       /* burnt amber */
-  --accent-hot: #FF6B35;   /* sodium glow */
-  --accent-tint: rgba(230, 162, 60, 0.06);
+  --accent: #8A4A00;       /* deep amber */
+  --accent-hot: #C44818;
+  --accent-tint: rgba(138, 74, 0, 0.07);
 
-  --hairline: rgba(242, 239, 232, 0.08);
-  --hairline-strong: rgba(242, 239, 232, 0.18);
+  --hairline: rgba(26, 24, 20, 0.10);
+  --hairline-strong: rgba(26, 24, 20, 0.22);
 
-  --surface-tint: rgba(255, 255, 255, 0.02);
-  --surface-tint-strong: rgba(255, 255, 255, 0.025);
+  --surface-tint: rgba(26, 24, 20, 0.025);
+  --surface-tint-strong: rgba(26, 24, 20, 0.045);
 
   /* Skill-status tones */
-  --status-draft: #5C5852;
-  --status-community: #4CC9F0;
-  --status-iron-law: #E6A23C;
+  --status-draft: #8A857C;
+  --status-community: #1A6A8A;
+  --status-iron-law: #8A4A00;
 
   /* Typography */
   --font-display: 'Fraunces Variable', Fraunces, 'Iowan Old Style', Georgia, serif;
@@ -59,35 +59,36 @@
   --ease-in:  cubic-bezier(0.7, 0.2, 1, 0.8);
 }
 
-/* Light theme — printed-essay palette. Same publication, different paper. */
-:root[data-theme="light"] {
-  --bg: #FAF7F0;
-  --bg-elevated: #FFFFFF;
-  --bg-veil: rgba(250, 247, 240, 0.82);
+/* Dark theme — deep-field palette. Opt-in via the nav toggle. */
+:root[data-theme="dark"] {
+  --bg: #0B0C0F;
+  --bg-elevated: #14161B;
+  --bg-veil: rgba(11, 12, 15, 0.72);
 
-  --ink: #1A1814;
-  --ink-strong: #050402;
-  --ink-muted: #4A4640;
-  --ink-dim: #8A857C;
-  --ink-dimmer: #C8C5BE;
+  --ink: #F2EFE8;
+  --ink-strong: #FFFCF4;
+  --ink-muted: #A8A39A;
+  --ink-dim: #5C5852;
+  --ink-dimmer: #2A2926;
 
-  --accent: #8A4A00;
-  --accent-hot: #C44818;
-  --accent-tint: rgba(138, 74, 0, 0.07);
+  --accent: #E6A23C;
+  --accent-hot: #FF6B35;
+  --accent-tint: rgba(230, 162, 60, 0.06);
 
-  --hairline: rgba(26, 24, 20, 0.10);
-  --hairline-strong: rgba(26, 24, 20, 0.22);
+  --hairline: rgba(242, 239, 232, 0.08);
+  --hairline-strong: rgba(242, 239, 232, 0.18);
 
-  --surface-tint: rgba(26, 24, 20, 0.025);
-  --surface-tint-strong: rgba(26, 24, 20, 0.045);
+  --surface-tint: rgba(255, 255, 255, 0.02);
+  --surface-tint-strong: rgba(255, 255, 255, 0.025);
 
-  --status-draft: #8A857C;
-  --status-community: #1A6A8A;
-  --status-iron-law: #8A4A00;
+  --status-draft: #5C5852;
+  --status-community: #4CC9F0;
+  --status-iron-law: #E6A23C;
 }
 
-/* Hide the noise texture on light — it reads as visible grit on paper */
-:root[data-theme="light"] body::before { display: none; }
+/* Noise texture is for dark only — reads as visible grit on light paper */
+body::before { display: none; }
+:root[data-theme="dark"] body::before { display: block; }
 
 /* Smooth fade when toggling themes */
 html { transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out); }

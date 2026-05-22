@@ -45,17 +45,17 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
 <!doctype html>
 <html lang="en">
   <head>
-    {/* No-flash theme init. MUST run before any styles. */}
+    {/* No-flash theme init. MUST run before any styles. Defaults to light. */}
     <script is:inline>
       (function () {
         try {
           var t = localStorage.getItem('stencil-theme');
           document.documentElement.setAttribute(
             'data-theme',
-            t === 'light' ? 'light' : 'dark'
+            t === 'dark' ? 'dark' : 'light'
           );
         } catch (_) {
-          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-theme', 'light');
         }
       })();
     </script>

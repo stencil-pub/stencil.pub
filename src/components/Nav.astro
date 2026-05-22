@@ -145,12 +145,12 @@ const links = [
     height: 16px;
     display: none;
   }
-  /* Dark default → show sun (click to go light) */
-  :root .theme-toggle .icon-sun { display: block; }
-  :root .theme-toggle .icon-moon { display: none; }
-  /* Light explicit → show moon (click to go dark) */
-  :root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
-  :root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+  /* Light default → show moon (click to go dark) */
+  :root .theme-toggle .icon-sun { display: none; }
+  :root .theme-toggle .icon-moon { display: block; }
+  /* Dark explicit → show sun (click to go light) */
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+  :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
 
   @media (max-width: 640px) {
     .nav-links { gap: 1.25rem; }

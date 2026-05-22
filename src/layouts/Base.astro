@@ -30,9 +30,9 @@ interface Props {
 
 const {
   title = 'Stencil — An open journal of physics simulation',
-  description = 'Stencil is an open, community-owned journal of paradigm notes, design proposals, and contrarian takes on physics simulation, scientific computing, and the architectures emerging at the intersection of AI and the physical world.',
+  description = 'Stencil is an open, community-owned journal of paradigm notes, design proposals, and contrarian takes on physics simulation — and the open-source plugin those essays build.',
   hideNav = false,
-  image = '/img/stencil-og.png',
+  image = '/img/og-stencil.png',
   ogType = 'website',
   citation,
 } = Astro.props;
@@ -71,10 +71,13 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
     <meta property="og:image" content={absoluteImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Stencil — an open journal of physics simulation" />
+    <meta property="og:site_name" content="Stencil" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={absoluteImage} />
+    <meta name="twitter:image:alt" content="Stencil — an open journal of physics simulation" />
     {citation && (
       <>
         <meta name="citation_title" content={citation.title} />
@@ -100,6 +103,7 @@ const canonicalUrl = new URL(Astro.url.pathname, siteOrigin).toString();
       </>
     )}
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
     <title>{title}</title>
   </head>
   <body>

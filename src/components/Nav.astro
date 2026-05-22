@@ -14,7 +14,13 @@ const links = [
 <header class="nav">
   <div class="container-wide nav-inner">
     <a href={url('/')} class="brand mono" aria-label="Stencil — Home">
-      <span class="brand-mark" aria-hidden="true"></span>
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="4" r="1.85" fill="currentColor"/>
+        <circle cx="4" cy="12" r="1.85" fill="currentColor"/>
+        <circle cx="12" cy="12" r="2.55" fill="currentColor"/>
+        <circle cx="20" cy="12" r="1.85" fill="currentColor"/>
+        <circle cx="12" cy="20" r="1.85" fill="currentColor"/>
+      </svg>
       <span>STENCIL</span>
     </a>
     <nav class="nav-links">
@@ -91,12 +97,14 @@ const links = [
   }
   .brand:hover { color: var(--accent); }
   .brand-mark {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 14px var(--accent);
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
     flex-shrink: 0;
+    transition: transform 0.4s var(--ease-out);
+  }
+  .brand:hover .brand-mark {
+    transform: rotate(45deg);
   }
   .nav-links {
     display: flex;

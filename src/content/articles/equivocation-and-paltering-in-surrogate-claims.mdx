@@ -6,10 +6,10 @@ date: 2026-12-19
 dateLabel: "December 2026"
 volume: 1
 issue: 2
-abstract: "This note examines two rhetorical patterns behind claims that neural surrogates are as accurate as, and faster than, numerical solvers: equivocation on terms such as accurate and speedup, and paltering through selective comparisons. It compares an iterative solver with common surrogate architectures in floating-point operation counts, attributes reported wall-clock speedups mainly to hardware utilization and implementation effort, and identifies the settings in which surrogates offer a genuine advantage. A parallel thread considers the implications for venture investment in AI for science, concentrated in Silicon Valley. It argues that the investment thesis for simulation surrogates often rests on the same two patterns, and that it undervalues the controllable accuracy of traditional solvers, which is the property engineering customers depend on."
+abstract: "This note first observes that the term surrogate model, which in applied mathematics covers statistical emulators, reduced-order models, homogenization and symmetry-based reductions, has been narrowed in public use to mean neural-network approximations learned from data, so that the established need for cheaper models is transferred to one method. It then examines two further rhetorical patterns behind claims that neural surrogates are as accurate as, and faster than, numerical solvers: equivocation on terms such as accurate and speedup, and paltering through selective comparisons. It compares an iterative solver with common surrogate architectures in floating-point operation counts, attributes reported wall-clock speedups mainly to hardware utilization and implementation effort, and identifies the settings in which surrogates offer a genuine advantage. A parallel thread considers the implications for venture investment in AI for science, concentrated in Silicon Valley. It argues that the investment thesis for simulation surrogates often rests on the same two patterns, and that it undervalues the controllable accuracy of traditional solvers, which is the property engineering customers depend on."
 description: "Why neural surrogate speedup claims mislead, and what this implies for venture investment in AI for science: equivocation on accuracy, paltering through weak baselines, and a side-by-side FLOP comparison with an iterative solver."
 tags: ["surrogates", "neural-operators", "numerical-analysis", "benchmarking", "scientific-ml", "venture-capital"]
-readingTime: 12
+readingTime: 14
 bibtex: |
   @article{mistani2026paltering,
     author  = {Mistani, Pouria},
@@ -24,10 +24,53 @@ bibtex: |
 featured: false
 ---
 
-Many claims that a neural surrogate outperforms a numerical solver rest on two
-patterns. A key term changes meaning in the course of the argument, and accurate
-figures are selected in a way that misleads. Neither pattern requires a false
-statement, which is one reason both pass peer review.
+## What "surrogate model" means
+
+The first equivocation in this subject concerns the term *surrogate model* itself.
+In applied mathematics and engineering, a surrogate is any model that stands in for
+an expensive one at lower cost, while retaining the features of the solution that
+matter for the question being asked. Surrogate modeling in this sense has a long
+history and several established branches:
+
+<div class="table-wrap">
+
+| Family | What is retained | What is discarded | How error is controlled |
+| --- | --- | --- | --- |
+| Response surfaces and statistical emulators, such as kriging and Gaussian processes[^sacks][^forrester] | The map from a few design parameters to a few outputs of interest | The full solution field | Predictive variance, design of experiments |
+| Projection-based reduced-order models, such as proper orthogonal decomposition and reduced basis methods[^bgw][^hlb] | The dominant modes of the solution manifold | Modes with negligible energy or influence on outputs | Projection error bounds and a posteriori estimators |
+| Homogenization, averaging and effective-medium models[^blp][^ps] | Behaviour at the macroscopic scale, through effective coefficients | Fine-scale heterogeneity that averages out at that scale | Asymptotic analysis in the ratio of scales |
+| Reductions that exploit symmetry and structure[^hlb] | Invariants, conservation laws and symmetry, built into the representation | Degrees of freedom that the symmetry makes redundant | Exact by construction, or bounded by the reduction |
+
+</div>
+
+These methods share a principle. The reduction is derived from the structure of the
+problem, by identifying what is essential to the solution and averaging out or
+discarding what does not matter at the scale of interest, and it usually comes with
+a statement of how large the resulting error can be.
+
+In recent public discussion, including press coverage and investment presentations,
+the term has narrowed to mean almost exclusively a neural network trained on data to
+approximate a solution function or solution operator. This narrowing makes possible
+an argument that proceeds in two steps:
+
+1. Numerical simulation is too expensive for many applications, and cheaper surrogate
+   models are needed. This statement is true, and the fields listed above exist
+   because of it.
+2. Neural-network surrogates therefore solve PDEs more efficiently than numerical
+   methods. At matched accuracy this has not been established, and in the standard
+   comparisons examined below it is false.
+
+The argument uses *surrogate* in its broad sense to establish the need in step 1,
+then in its narrow sense to claim the solution in step 2. The well-founded
+justification for the field is thereby transferred to one method within it. The
+remainder of this note examines how the claim in step 2 is supported.
+
+## Two further patterns
+
+Specific claims that a neural surrogate outperforms a numerical solver rest on two
+further patterns. A key term changes meaning in the course of the argument, and
+accurate figures are selected in a way that misleads. Neither pattern requires a
+false statement, which is one reason both pass peer review.
 
 The same patterns also appear in the case made to investors. This note therefore
 develops two threads. The main text addresses the technical comparison. Boxes headed
@@ -334,3 +377,15 @@ informed by recognizing that distinction early.
 [^vb]: VentureBeat, interview with Rescale chief executive Joris Poort on the company's $115 million Series D (April 2025). [venturebeat.com](https://venturebeat.com/ai/115-million-just-poured-into-this-startup-that-makes-engineering-1000x-faster-and-bezos-altman-and-nvidia-are-all-betting-on-its-success).
 
 [^mh]: N. McGreivy and A. Hakim, "Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations," *Nature Machine Intelligence* (2024). [arXiv:2407.07218](https://arxiv.org/abs/2407.07218).
+
+[^sacks]: J. Sacks, W. J. Welch, T. J. Mitchell and H. P. Wynn, "Design and analysis of computer experiments," *Statistical Science* 4(4), 409 to 423 (1989).
+
+[^forrester]: A. I. J. Forrester, A. Sóbester and A. J. Keane, *Engineering Design via Surrogate Modelling: A Practical Guide*, Wiley (2008).
+
+[^bgw]: P. Benner, S. Gugercin and K. Willcox, "A survey of projection-based model reduction methods for parametric dynamical systems," *SIAM Review* 57(4), 483 to 531 (2015).
+
+[^hlb]: P. Holmes, J. L. Lumley, G. Berkooz and C. W. Rowley, *Turbulence, Coherent Structures, Dynamical Systems and Symmetry*, 2nd ed., Cambridge University Press (2012).
+
+[^blp]: A. Bensoussan, J.-L. Lions and G. Papanicolaou, *Asymptotic Analysis for Periodic Structures*, North-Holland (1978).
+
+[^ps]: G. A. Pavliotis and A. M. Stuart, *Multiscale Methods: Averaging and Homogenization*, Springer (2008).

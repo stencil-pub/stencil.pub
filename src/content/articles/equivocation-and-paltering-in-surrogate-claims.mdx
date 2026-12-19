@@ -1,15 +1,15 @@
 ---
 title: "Equivocation and Paltering in Surrogate Model Claims"
-subtitle: "How a shifting word and a well-chosen comparison turn a neural surrogate into a solver replacement it never was."
+subtitle: "How a shifting word and a well-chosen comparison turn a neural surrogate into a solver replacement it never was, and why Silicon Valley keeps paying for it."
 authors: ["Pouria Mistani"]
 date: 2026-12-19
 dateLabel: "December 2026"
 volume: 1
 issue: 2
-abstract: "A short note on two rhetorical moves behind many claims that neural surrogates are as accurate as, and faster than, numerical solvers: equivocation on words like accurate and speedup, and paltering through selective comparisons. It sets an iterative solver and common surrogates side by side in operation counts, locates where wall-clock speedups really come from, and says where surrogates can genuinely win."
-description: "Why neural surrogate speedup claims mislead: equivocation on accuracy, paltering through weak baselines, and a side-by-side FLOP comparison with an iterative solver."
-tags: ["surrogates", "neural-operators", "numerical-analysis", "benchmarking", "scientific-ml"]
-readingTime: 8
+abstract: "A short note on two rhetorical moves behind many claims that neural surrogates are as accurate as, and faster than, numerical solvers: equivocation on words like accurate and speedup, and paltering through selective comparisons. It sets an iterative solver and common surrogates side by side in operation counts, locates where wall-clock speedups really come from, and says where surrogates can genuinely win. Running alongside is a second argument, addressed to the venture investors in Silicon Valley who fund AI for science: that much of their simulation thesis rests on the same two moves, and that the accuracy they have been taught to discount is the thing their customers actually pay for."
+description: "Why neural surrogate speedup claims mislead, and why Silicon Valley's AI-for-science investing keeps buying them: equivocation on accuracy, paltering through weak baselines, and a side-by-side FLOP comparison with an iterative solver."
+tags: ["surrogates", "neural-operators", "numerical-analysis", "benchmarking", "scientific-ml", "venture-capital"]
+readingTime: 12
 bibtex: |
   @article{mistani2026paltering,
     author  = {Mistani, Pouria},
@@ -27,6 +27,33 @@ featured: false
 Most "surrogate beats the solver" claims rest on two moves. A key word changes
 meaning halfway through the argument, and true numbers are chosen so that they
 mislead. Neither is a lie, which is why both survive review.
+
+They also survive due diligence. This note has two stories in it. The first is
+technical, and it is for anyone who reads a benchmark. The second runs alongside it,
+in the boxes marked **For investors**, and it is for the people on Sand Hill Road
+who are writing the checks.
+
+<aside class="post-aside">
+
+<p class="post-aside-label mono">For investors</p>
+
+### The money is already in
+
+In 2025, about half of all venture funding in the world went to AI: roughly $211
+billion of $425 billion, by Crunchbase's count.[^cb] A slice of that is now called AI
+for science. One public tracker lists 336 rounds into 169 such companies since the
+start of 2024, adding up to about $27.7 billion in disclosed amounts.[^ai4s] Much of
+that is biology and chemistry rather than simulation, and not every company in it
+makes the claim I take apart below. But the simulation pitches share one premise: a
+trained network will replace the numerical solver, because it is faster and accurate
+enough.
+
+That premise is the subject of this note. My argument is that it is mostly built
+from the two moves above, that the funding is following the headline rather than the
+physics, and that the accuracy you have been taught to treat as a detail is the
+product.
+
+</aside>
 
 ## Two terms
 
@@ -51,6 +78,29 @@ that the surrogate ran in half precision on a GPU, and that neither the training
 the thousands of solver runs that produced the training data were counted.
 
 <p class="pullquote">The paper never claimed a solver replacement. The reader heard one anyway.</p>
+
+<aside class="post-aside">
+
+<p class="post-aside-label mono">For investors</p>
+
+### What the sentence leaves out
+
+Here is the shape of the sentence that reaches you. In April 2025, Rescale, a San
+Francisco simulation platform, announced a $115 million Series D. Its chief
+executive told VentureBeat that AI models allow "you to run these simulations over
+1,000 times faster," and gave an example of simulations that "may take, like, about
+three days on, say, 1000 compute cores" and now run "in like less than a second." In
+the same interview he described the model's output as probabilistic answers,
+essentially estimates.[^vb]
+
+I am not saying that example is wrong. I am saying that you cannot tell from the
+sentence, and neither can anyone else. It states no accuracy, no tolerance for the
+three-day run, no hardware for the one-second run, and no cost for the training
+data, which came from runs like the three-day one. That is the paltering layer,
+spoken aloud. The one honest word in it, *estimates*, is the one that never makes
+the headline.
+
+</aside>
 
 ## Side by side: operations per answer
 
@@ -80,6 +130,25 @@ only partly removes. The solver also stops at a tolerance you choose. The networ
 spends the same operations whether its answer is good or not, and cannot tell you
 which.
 
+<aside class="post-aside">
+
+<p class="post-aside-label mono">For investors</p>
+
+### Accuracy is the product
+
+Read the last two sentences of that section again, because they are the part that
+gets suppressed. A numerical solver lets the customer buy accuracy on demand: tighten
+the tolerance, refine the mesh, and get an error estimate back with the answer. A
+surrogate's error is fixed when training ends, and on an input it has not seen, it is
+unknown.
+
+Engineers do not pay for simulation because it is fast. They pay for it because a
+wrong answer costs a failed part, a delayed certification or a recall, and that cost
+is larger than any compute bill. A pitch that treats the solver's accuracy as
+overkill is asking you to discount the one thing the end customer is buying.
+
+</aside>
+
 ## Where the wall-clock speedup really comes from
 
 When a surrogate wins on time despite doing more arithmetic, the gap is hardware
@@ -104,6 +173,25 @@ in comparable precision, on the same GPU, with a tuned multigrid library, and mo
 that speedup goes away. The hardware rates above are rough figures for current
 hardware, not measurements.
 
+<aside class="post-aside">
+
+<p class="post-aside-label mono">For investors</p>
+
+### The moat is rented
+
+If the speedup comes from tensor cores and kernel tuning, it is not a moat. It is
+rented from the chip vendor, and it is available to anyone who ports a good solver to
+the same GPU. GPU multigrid libraries already exist. A competitor, an incumbent
+simulation vendor or the customer's own team can close most of the gap without a
+single training run.
+
+So the diligence question is short. Ask the team to rerun their best solver baseline
+on the same GPU, in matching precision, at the same accuracy, and show you the ratio
+that is left. If they have never run that comparison, you have learned what you are
+funding.
+
+</aside>
+
 ## Where the claim holds, and where it doesn't
 
 "A surrogate cannot be faster" is too strong as a general rule. It holds for one
@@ -125,6 +213,25 @@ literature.
 
 Even then, the fair claim is a speedup at a stated accuracy, on stated hardware, with
 the training cost and its break-even number of queries reported.
+
+<aside class="post-aside">
+
+<p class="post-aside-label mono">For investors</p>
+
+### The thesis worth funding
+
+This is not an argument against investing in machine learning for science. It is an
+argument for investing in the version that is true. The four settings above are real
+markets: design loops that need a million evaluations, inverse problems, uncertainty
+quantification, and learned warm starts and preconditioners that make a trusted
+solver faster without replacing it.
+
+A company built there can tell you its accuracy, its break-even query count and the
+point where it hands the answer back to a solver. That is a smaller story than
+"replace simulation," and a far better one to own when the customer's first wrong
+answer arrives.
+
+</aside>
 
 <aside class="post-aside">
 
@@ -151,14 +258,15 @@ settled fact.
 The belief spreads in three steps. A paper uses the ML sense of a word. A press
 release or pitch deck repeats the headline number. A reader from industry hears the
 numerical-analysis sense, and funding, hiring and product roadmaps follow the misread
-claim.
+claim. The third step usually happens in a partner meeting.
 
 The evidence: McGreivy and Hakim reviewed papers that use machine learning to solve
 fluid-related PDEs and claim to outperform a standard numerical method. They found
 that 79% of them (60 of 76) compared against a weak baseline, and found signs of
 widespread outcome-reporting and publication bias. They propose two rules: compare at
 equal accuracy or equal runtime, and compare against an efficient numerical
-method.[^mh]
+method.[^mh] If four in five published comparisons use a weak baseline, the pitch
+deck built on them is unlikely to be stronger.
 
 In fairness, machine learning has added real tools: fast many-query surrogates for
 design and uncertainty quantification, learned closures and subgrid models, learned
@@ -176,6 +284,29 @@ is not in the methods. It is in claims made in the wrong dialect.
 - Latency and batched throughput are reported separately.
 - Failures and negative results are reported.
 
+## To the partners on Sand Hill Road
+
+You are good at spotting a story that is too clean. This is one. "A thousand times
+faster than simulation" is a sentence with a hidden accuracy, a hidden baseline,
+hidden hardware and a hidden training bill, and in the published literature the
+baseline behind it is usually weak.
+
+The next time it is pitched to you, bring the checklist above into the room. Ask at
+what accuracy, against which solver, on what hardware, counting what. Ask what
+happens on an input the model has not seen, and how the customer would know. Ask a
+numerical analyst who has no equity in the answer to read the benchmark before the
+term sheet, not after it.
+
+The founders will not all like it. The good ones will have the numbers ready, and
+those are the companies worth funding. The rest are selling you the speed of a
+graphics card and calling it physics. Wake up before your customers do it for you.
+
 <p class="post-signoff">If you have a benchmark that passes this checklist, in either direction, I would like to see it — <a href="mailto:p.a.mistani@gmail.com">p.a.mistani@gmail.com</a>.</p>
+
+[^cb]: Crunchbase News, year-end 2025 venture funding data: $425 billion in global venture funding in 2025, of which about $211 billion, roughly 50%, went to AI. [news.crunchbase.com](https://news.crunchbase.com/venture/funding-data-third-largest-year-2025/).
+
+[^ai4s]: AI4S.fyi, "Who is funding AI for Science," a public round tracker, as of December 18, 2026: 336 rounds, 169 companies, $27.71 billion in disclosed amounts since January 2024. [ai4s.fyi/funding](https://ai4s.fyi/funding).
+
+[^vb]: VentureBeat, interview with Rescale chief executive Joris Poort on the company's $115 million Series D (April 2025). [venturebeat.com](https://venturebeat.com/ai/115-million-just-poured-into-this-startup-that-makes-engineering-1000x-faster-and-bezos-altman-and-nvidia-are-all-betting-on-its-success).
 
 [^mh]: N. McGreivy and A. Hakim, "Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations," *Nature Machine Intelligence* (2024). [arXiv:2407.07218](https://arxiv.org/abs/2407.07218).

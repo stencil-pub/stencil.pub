@@ -1,13 +1,13 @@
 ---
 title: "Equivocation and Paltering in Surrogate Model Claims"
-subtitle: "How a shifting word and a well-chosen comparison turn a neural surrogate into a solver replacement it never was, and why Silicon Valley keeps paying for it."
+subtitle: "How a shifting term and a selective comparison present a neural surrogate as a replacement for a numerical solver, and what this implies for venture investment in AI for science."
 authors: ["Pouria Mistani"]
 date: 2026-12-19
 dateLabel: "December 2026"
 volume: 1
 issue: 2
-abstract: "A short note on two rhetorical moves behind many claims that neural surrogates are as accurate as, and faster than, numerical solvers: equivocation on words like accurate and speedup, and paltering through selective comparisons. It sets an iterative solver and common surrogates side by side in operation counts, locates where wall-clock speedups really come from, and says where surrogates can genuinely win. Running alongside is a second argument, addressed to the venture investors in Silicon Valley who fund AI for science: that much of their simulation thesis rests on the same two moves, and that the accuracy they have been taught to discount is the thing their customers actually pay for."
-description: "Why neural surrogate speedup claims mislead, and why Silicon Valley's AI-for-science investing keeps buying them: equivocation on accuracy, paltering through weak baselines, and a side-by-side FLOP comparison with an iterative solver."
+abstract: "This note examines two rhetorical patterns behind claims that neural surrogates are as accurate as, and faster than, numerical solvers: equivocation on terms such as accurate and speedup, and paltering through selective comparisons. It compares an iterative solver with common surrogate architectures in floating-point operation counts, attributes reported wall-clock speedups mainly to hardware utilization and implementation effort, and identifies the settings in which surrogates offer a genuine advantage. A parallel thread considers the implications for venture investment in AI for science, concentrated in Silicon Valley. It argues that the investment thesis for simulation surrogates often rests on the same two patterns, and that it undervalues the controllable accuracy of traditional solvers, which is the property engineering customers depend on."
+description: "Why neural surrogate speedup claims mislead, and what this implies for venture investment in AI for science: equivocation on accuracy, paltering through weak baselines, and a side-by-side FLOP comparison with an iterative solver."
 tags: ["surrogates", "neural-operators", "numerical-analysis", "benchmarking", "scientific-ml", "venture-capital"]
 readingTime: 12
 bibtex: |
@@ -24,97 +24,102 @@ bibtex: |
 featured: false
 ---
 
-Most "surrogate beats the solver" claims rest on two moves. A key word changes
-meaning halfway through the argument, and true numbers are chosen so that they
-mislead. Neither is a lie, which is why both survive review.
+Many claims that a neural surrogate outperforms a numerical solver rest on two
+patterns. A key term changes meaning in the course of the argument, and accurate
+figures are selected in a way that misleads. Neither pattern requires a false
+statement, which is one reason both pass peer review.
 
-They also survive due diligence. This note has two stories in it. The first is
-technical, and it is for anyone who reads a benchmark. The second runs alongside it,
-in the boxes marked **For investors**, and it is for the people on Sand Hill Road
-who are writing the checks.
+The same patterns also appear in the case made to investors. This note therefore
+develops two threads. The main text addresses the technical comparison. Boxes headed
+**Investment note** consider what each step of the argument implies for venture
+investment in AI for science, much of which is directed from Silicon Valley.
 
 <aside class="post-aside">
 
-<p class="post-aside-label mono">For investors</p>
+<p class="post-aside-label mono">Investment note</p>
 
-### The money is already in
+### Scale of investment
 
-In 2025, about half of all venture funding in the world went to AI: roughly $211
-billion of $425 billion, by Crunchbase's count.[^cb] A slice of that is now called AI
-for science. One public tracker lists 336 rounds into 169 such companies since the
-start of 2024, adding up to about $27.7 billion in disclosed amounts.[^ai4s] Much of
-that is biology and chemistry rather than simulation, and not every company in it
-makes the claim I take apart below. But the simulation pitches share one premise: a
-trained network will replace the numerical solver, because it is faster and accurate
-enough.
+Crunchbase reports that venture funding to AI reached about $211 billion in 2025,
+roughly half of the $425 billion invested globally that year.[^cb] A public tracker
+of AI-for-science companies lists 336 rounds into 169 companies from January 2024 to
+December 2026, totalling about $27.7 billion in disclosed amounts.[^ai4s] Much of
+this total is in biology and chemistry rather than physical simulation, and the
+argument below does not apply to every company it includes.
 
-That premise is the subject of this note. My argument is that it is mostly built
-from the two moves above, that the funding is following the headline rather than the
-physics, and that the accuracy you have been taught to treat as a detail is the
-product.
+For companies that build simulation surrogates, however, the investment case
+commonly rests on one premise: that a trained network can replace a numerical solver
+because it is faster and sufficiently accurate. The sections below examine that
+premise. The argument is that it is supported largely by the two patterns described
+above, and that it undervalues the accuracy of traditional methods, which is the
+property engineering customers pay for.
 
 </aside>
 
 ## Two terms
 
-**Equivocation** is letting one word carry two meanings in the same argument.
-**Paltering** is misleading with statements that are true, by choosing which true
-things to say.
+**Equivocation** is the use of one term in two senses within a single argument.
+**Paltering** is misleading through true statements, by selecting which true
+statements to make.
 
 <div class="table-wrap">
 
-| Word | What the ML paper means | What a numerical analyst hears |
+| Term | Sense in the ML literature | Sense in numerical analysis |
 | --- | --- | --- |
-| Accurate | Low average error, often 1 to 5% relative L2, on test cases drawn like the training data | Error that shrinks under mesh and time-step refinement, with a bound you can prove or estimate |
-| Generalizes | Interpolates within the training distribution of parameters and geometries | Works on any well-posed instance of the PDE |
-| Solves the PDE | Approximates the solution map for one family of problems | Returns a solution whose residual you can check and drive down |
-| Real-time | One forward pass on a GPU, batched | End-to-end time to a trusted answer, including setup |
+| Accurate | Low average error, often 1 to 5% relative L2, on test cases drawn from the training distribution | Error that decreases under mesh and time-step refinement, with a bound that can be proved or estimated |
+| Generalizes | Interpolates within the training distribution of parameters and geometries | Applies to any well-posed instance of the PDE |
+| Solves the PDE | Approximates the solution map for one family of problems | Returns a solution whose residual can be checked and reduced |
+| Real-time | One batched forward pass on a GPU | End-to-end time to a trusted answer, including setup |
 
 </div>
 
-The paltering layer sits on top. "1000x faster than the solver" can be true while
-leaving out that the solver ran to a 1e-8 tolerance in double precision on a CPU,
-that the surrogate ran in half precision on a GPU, and that neither the training nor
-the thousands of solver runs that produced the training data were counted.
+Paltering operates on top of this ambiguity. A statement that a surrogate is "1000×
+faster than the solver" can be correct while omitting that the solver was run to a
+tolerance of 1e-8 in double precision on a CPU, that the surrogate was run in half
+precision on a GPU, and that neither the training cost nor the solver runs used to
+generate the training data were counted.
 
-<p class="pullquote">The paper never claimed a solver replacement. The reader heard one anyway.</p>
+<p class="pullquote">A paper need not claim a solver replacement for its readers to infer one.</p>
 
 <aside class="post-aside">
 
-<p class="post-aside-label mono">For investors</p>
+<p class="post-aside-label mono">Investment note</p>
 
-### What the sentence leaves out
+### An example of a reported figure
 
-Here is the shape of the sentence that reaches you. In April 2025, Rescale, a San
-Francisco simulation platform, announced a $115 million Series D. Its chief
-executive told VentureBeat that AI models allow "you to run these simulations over
-1,000 times faster," and gave an example of simulations that "may take, like, about
-three days on, say, 1000 compute cores" and now run "in like less than a second." In
-the same interview he described the model's output as probabilistic answers,
-essentially estimates.[^vb]
+Figures of this kind reach investors in condensed form. In an April 2025 interview
+accompanying Rescale's $115 million Series D, the company's chief executive stated
+that AI models allow simulations to run "over 1,000 times faster." He cited a case in
+which simulations requiring about three days on 1,000 compute cores were replaced by
+a model that returns a result in under one second, and he described the model's
+outputs as probabilistic estimates.[^vb]
 
-I am not saying that example is wrong. I am saying that you cannot tell from the
-sentence, and neither can anyone else. It states no accuracy, no tolerance for the
-three-day run, no hardware for the one-second run, and no cost for the training
-data, which came from runs like the three-day one. That is the paltering layer,
-spoken aloud. The one honest word in it, *estimates*, is the one that never makes
-the headline.
+As reported, the figure is not accompanied by an accuracy metric, the solver
+tolerance and configuration for the three-day run, the hardware for the one-second
+run, or the cost of generating the training data, which consisted of runs of the
+same kind. These omissions do not show that the figure is wrong. They show that it
+cannot be evaluated from the information given, which is the situation described in
+the preceding paragraph. The qualification that the outputs are estimates is the
+part of the statement most relevant to an engineering customer, and it is the part
+least often repeated.
 
 </aside>
 
 ## Side by side: operations per answer
 
-Counted in floating-point operations, a good iterative solver needs 50 to 1,000 times
-fewer than common surrogates on the same grid. Both reduce to the same primitive, a
-matrix times a vector or a matrix, so the count is a fair first comparison.
+Measured in floating-point operations, a well-preconditioned iterative solver
+requires roughly 50 to 1,000 times fewer operations than common surrogate
+architectures on the same grid. Both reduce to the same primitive, the product of a
+matrix with a vector or a matrix, so the operation count is a reasonable first basis
+for comparison.
 
-Take an illustrative case, with numbers rounded: a 3D Poisson-type problem on a
-100 × 100 × 100 grid, so $n = 10^6$ unknowns, with a 7-point stencil and about $7n$
-nonzeros.
+Consider an illustrative case, with rounded figures: a 3D Poisson-type problem on a
+100 × 100 × 100 grid, so $n = 10^6$ unknowns, discretized with a 7-point stencil and
+about $7n$ nonzeros.
 
 <div class="table-wrap">
 
-| Method | Rough cost per answer | FLOPs | Relative to solver |
+| Method | Approximate cost per answer | FLOPs | Relative to solver |
 | --- | --- | --- | --- |
 | Conjugate gradient with algebraic multigrid, 10 iterations | 10 × (sparse matvec 14n + vector ops 10n + one V-cycle, about 150n) | about 2 × 10⁹ | 1× |
 | Fourier neural operator, 4 layers, 64 channels | per layer: channel mixing 2nc² + FFTs about 10·c·n·log₂n, plus lifting and projection | about 10¹¹ | about 50× |
@@ -123,185 +128,204 @@ nonzeros.
 
 </div>
 
-The solver's cost grows like $k \cdot n$, with the iteration count $k$ nearly flat in
-$n$ under a good multigrid preconditioner. A network's cost grows like $n$ times its
-per-point width, and attention adds an $n^2$ term that patching or linear attention
-only partly removes. The solver also stops at a tolerance you choose. The network
-spends the same operations whether its answer is good or not, and cannot tell you
-which.
+The solver's cost scales as $k \cdot n$, with the iteration count $k$ nearly
+independent of $n$ under an effective multigrid preconditioner. A network's cost
+scales as $n$ times its per-point width, and attention adds an $n^2$ term that
+patching or linear attention only partly removes. The solver also terminates at a
+user-specified tolerance. The network performs the same number of operations
+regardless of the quality of its output, and provides no estimate of that quality.
 
 <aside class="post-aside">
 
-<p class="post-aside-label mono">For investors</p>
+<p class="post-aside-label mono">Investment note</p>
 
-### Accuracy is the product
+### Accuracy as the product
 
-Read the last two sentences of that section again, because they are the part that
-gets suppressed. A numerical solver lets the customer buy accuracy on demand: tighten
-the tolerance, refine the mesh, and get an error estimate back with the answer. A
-surrogate's error is fixed when training ends, and on an input it has not seen, it is
+The final two sentences of the preceding section describe the property that
+investment cases tend to discount. A numerical solver allows the user to obtain
+additional accuracy at additional cost: the tolerance can be tightened, the mesh
+refined, and an error estimate returned with the solution. A surrogate's error is
+fixed when training ends, and on inputs outside the training distribution it is
 unknown.
 
-Engineers do not pay for simulation because it is fast. They pay for it because a
-wrong answer costs a failed part, a delayed certification or a recall, and that cost
-is larger than any compute bill. A pitch that treats the solver's accuracy as
-overkill is asking you to discount the one thing the end customer is buying.
+In engineering practice, simulation is purchased primarily to avoid incorrect
+answers, whose costs (failed parts, delayed certification, recalls) usually exceed
+the cost of computation by a wide margin. An investment case that treats solver
+accuracy as excessive therefore discounts the attribute on which the end customer's
+purchase depends.
 
 </aside>
 
-## Where the wall-clock speedup really comes from
+## Where the wall-clock speedup comes from
 
-When a surrogate wins on time despite doing more arithmetic, the gap is hardware
-use and engineering, not a better algorithm. Time is operations divided by the rate
-you actually achieve, and the two kinds of matrix product achieve very different
-rates.
+When a surrogate is faster in wall-clock time despite performing more arithmetic, the
+difference is attributable to hardware utilization and implementation effort rather
+than to a more efficient algorithm. Run time is the operation count divided by the
+achieved rate, and the two kinds of matrix product achieve very different rates.
 
-- **Sparse matvec is memory-bound.** It does about 2 operations per nonzero against
-  about 12 bytes moved, roughly 0.2 operations per byte. On a GPU with about 3 TB/s
-  of memory bandwidth that caps near 0.5 TFLOP/s; on a CPU socket it is closer to
-  0.03 TFLOP/s. Multigrid's coarse levels run slower still.
-- **Dense matmul rides tensor cores.** In half precision, a current data-center GPU
-  peaks in the hundreds of TFLOP/s, and well-tuned kernels reach a large share of
-  that. The rate gap is several hundred to ten thousand times.
-- **The engineering is lopsided.** Network inference gets fused kernels, compilers,
-  mixed precision, batching and years of vendor tuning. The baseline solver is often
-  a stock CPU code, unpreconditioned or poorly preconditioned, run in double
-  precision to a tight tolerance.
+- **Sparse matrix-vector products are memory-bound.** They perform about 2 operations
+  per nonzero against about 12 bytes transferred, roughly 0.2 operations per byte. On
+  a GPU with about 3 TB/s of memory bandwidth this limits throughput to about
+  0.5 TFLOP/s; on a CPU socket the limit is closer to 0.03 TFLOP/s. The coarse levels
+  of a multigrid hierarchy run at lower rates still.
+- **Dense matrix products use tensor cores.** In half precision, a current
+  data-center GPU has a peak throughput of several hundred TFLOP/s, and well-tuned
+  kernels achieve a large fraction of it. The resulting rate difference is between
+  several hundred and ten thousand times.
+- **Implementation effort is unequal.** Network inference benefits from fused
+  kernels, compilers, mixed precision, batching and sustained vendor optimization.
+  The baseline solver is often a standard CPU code, unpreconditioned or weakly
+  preconditioned, run in double precision to a tight tolerance.
 
-So a 50× operation disadvantage can turn into a reported 100× speedup. Run the solver
-in comparable precision, on the same GPU, with a tuned multigrid library, and most of
-that speedup goes away. The hardware rates above are rough figures for current
-hardware, not measurements.
+A 50-fold disadvantage in operations can therefore appear as a reported 100-fold
+speedup. When the solver is run in comparable precision, on the same GPU, with a
+tuned multigrid library, most of that speedup is expected to disappear. The hardware
+rates above are approximate figures for current hardware, not measurements.
 
 <aside class="post-aside">
 
-<p class="post-aside-label mono">For investors</p>
+<p class="post-aside-label mono">Investment note</p>
 
-### The moat is rented
+### Durability of the advantage
 
-If the speedup comes from tensor cores and kernel tuning, it is not a moat. It is
-rented from the chip vendor, and it is available to anyone who ports a good solver to
-the same GPU. GPU multigrid libraries already exist. A competitor, an incumbent
-simulation vendor or the customer's own team can close most of the gap without a
-single training run.
+To the extent that a reported speedup derives from tensor-core throughput and kernel
+optimization, it is not specific to the company that reports it. The same hardware is
+available to any party that implements an efficient solver on it, and GPU multigrid
+libraries already exist. Competitors, established simulation vendors and customers'
+own engineering teams can therefore close much of the gap without training a model.
 
-So the diligence question is short. Ask the team to rerun their best solver baseline
-on the same GPU, in matching precision, at the same accuracy, and show you the ratio
-that is left. If they have never run that comparison, you have learned what you are
-funding.
+This suggests a direct test during due diligence: a rerun of the strongest available
+solver baseline on the same GPU, in matching precision, at matched accuracy, with the
+remaining speedup reported. The absence of such a comparison is itself informative
+about the basis of the claimed advantage.
 
 </aside>
 
-## Where the claim holds, and where it doesn't
+## Where the claim holds, and where it does not
 
-"A surrogate cannot be faster" is too strong as a general rule. It holds for one
-class of problem and fails for others.
+The statement that a surrogate cannot be faster than a solver is too strong as a
+general rule. It holds for one class of problems and fails for others.
 
-**The solver wins** for a single linear or mildly nonlinear solve with a good
-preconditioner, at matched accuracy, on the same hardware, when training and data
-generation are counted. That describes most head-to-head benchmarks in the
-literature.
+**The solver is preferable** for a single linear or mildly nonlinear solve with an
+effective preconditioner, at matched accuracy, on the same hardware, when training
+and data generation costs are included. This describes most head-to-head benchmarks
+in the literature.
 
-**A surrogate can genuinely win** in four settings:
+**A surrogate can offer a genuine advantage** in four settings:
 
 <ol class="numbered">
-  <li><strong>Many time steps collapsed into one pass.</strong> A network that jumps 100 steps ahead replaces 100 solves, if its error over that jump is acceptable.</li>
-  <li><strong>Stiff or strongly nonlinear problems.</strong> When each step needs many Newton iterations with expensive Jacobians, the solver's iteration count grows large.</li>
-  <li><strong>Many queries.</strong> Design optimization, inverse problems and uncertainty quantification can need ten thousand to a million solves, which amortizes training.</li>
-  <li><strong>Coarse accuracy is enough.</strong> Screening, control, and warm starts for a real solver can live with a few percent error.</li>
+  <li><strong>Many time steps replaced by one evaluation.</strong> A network that advances the solution by 100 steps replaces 100 solves, provided its error over that interval is acceptable.</li>
+  <li><strong>Stiff or strongly nonlinear problems.</strong> When each step requires many Newton iterations with expensive Jacobians, the solver's iteration count becomes large.</li>
+  <li><strong>Many queries.</strong> Design optimization, inverse problems and uncertainty quantification can require between ten thousand and a million solves, over which the training cost is amortized.</li>
+  <li><strong>Coarse accuracy is sufficient.</strong> Screening, control, and warm starts for a conventional solver can tolerate errors of a few percent.</li>
 </ol>
 
-Even then, the fair claim is a speedup at a stated accuracy, on stated hardware, with
-the training cost and its break-even number of queries reported.
+Even in these settings, a well-posed claim states a speedup at a specified accuracy,
+on specified hardware, together with the training cost and the number of queries
+required to recover it.
 
 <aside class="post-aside">
 
-<p class="post-aside-label mono">For investors</p>
+<p class="post-aside-label mono">Investment note</p>
 
-### The thesis worth funding
+### A narrower thesis
 
-This is not an argument against investing in machine learning for science. It is an
-argument for investing in the version that is true. The four settings above are real
-markets: design loops that need a million evaluations, inverse problems, uncertainty
-quantification, and learned warm starts and preconditioners that make a trusted
-solver faster without replacing it.
+The argument is not against investment in machine learning for scientific
+computing. It is that investment should follow the settings in which the advantage
+is demonstrable. The four cases above correspond to real markets: design loops that
+require very large numbers of evaluations, inverse problems, uncertainty
+quantification, and learned warm starts and preconditioners that accelerate a
+trusted solver without replacing it.
 
-A company built there can tell you its accuracy, its break-even query count and the
-point where it hands the answer back to a solver. That is a smaller story than
-"replace simulation," and a far better one to own when the customer's first wrong
-answer arrives.
+A company operating in these settings can report its accuracy, its break-even query
+count, and the conditions under which it defers to a conventional solver. This is a
+narrower proposition than the replacement of simulation, but one whose claims can be
+verified before a customer encounters an incorrect result.
 
 </aside>
 
 <aside class="post-aside">
 
-<p class="post-aside-label mono">Side story</p>
+<p class="post-aside-label mono">Side note</p>
 
 ### Two dialects, one belief
 
-Machine learning and numerical analysis share a vocabulary but not its meanings. That
-gap has helped a belief spread through industry that surrogates are both accurate
-and faster. What follows is an argument, backed by one systematic review; it is not
-settled fact.
+Machine learning and numerical analysis share a vocabulary but not its meanings. The
+discrepancy has contributed to a belief, widespread in industry, that surrogates are
+both accurate and faster. What follows is an argument supported by one systematic
+review, not a settled finding.
 
 <div class="table-wrap">
 
-| Word | Machine learning usage | Numerical analysis usage |
+| Term | Usage in machine learning | Usage in numerical analysis |
 | --- | --- | --- |
-| Converges | Training loss stopped falling | Error goes to zero as h and dt go to zero, at a known order |
-| Resolution-invariant | The network can be evaluated on a finer grid than it was trained on | The answer approaches the true solution as the grid is refined |
-| Speedup | Time ratio against whatever baseline was run | Time ratio at equal accuracy against the best available method |
-| Physics-informed | The PDE residual is a penalty term in the loss | Conservation and boundary conditions hold by construction |
+| Converges | Training loss has stopped decreasing | Error tends to zero as h and dt tend to zero, at a known order |
+| Resolution-invariant | The network can be evaluated on a finer grid than it was trained on | The solution approaches the true solution as the grid is refined |
+| Speedup | Time ratio against whichever baseline was run | Time ratio at equal accuracy against the best available method |
+| Physics-informed | The PDE residual is a penalty term in the loss | Conservation laws and boundary conditions hold by construction |
 
 </div>
 
-The belief spreads in three steps. A paper uses the ML sense of a word. A press
-release or pitch deck repeats the headline number. A reader from industry hears the
-numerical-analysis sense, and funding, hiring and product roadmaps follow the misread
-claim. The third step usually happens in a partner meeting.
+The belief propagates in three steps. A paper uses a term in its machine-learning
+sense. A press release or investor presentation repeats the headline figure. A reader
+in industry interprets the figure in its numerical-analysis sense, and decisions on
+funding, hiring and product direction follow from that interpretation. Investment decisions are
+made at this third step.
 
-The evidence: McGreivy and Hakim reviewed papers that use machine learning to solve
-fluid-related PDEs and claim to outperform a standard numerical method. They found
-that 79% of them (60 of 76) compared against a weak baseline, and found signs of
-widespread outcome-reporting and publication bias. They propose two rules: compare at
-equal accuracy or equal runtime, and compare against an efficient numerical
-method.[^mh] If four in five published comparisons use a weak baseline, the pitch
-deck built on them is unlikely to be stronger.
+The evidence for this account comes from McGreivy and Hakim, who reviewed papers that
+apply machine learning to fluid-related PDEs and claim to outperform a standard
+numerical method. They found that 79% of these papers (60 of 76) compared against a
+weak baseline, and they report evidence of widespread outcome-reporting and
+publication bias. They propose two rules: comparisons at equal accuracy or equal run
+time, and comparisons against an efficient numerical method.[^mh] If a large majority
+of published comparisons rely on weak baselines, investment cases that cite them
+inherit the same weakness.
 
-In fairness, machine learning has added real tools: fast many-query surrogates for
-design and uncertainty quantification, learned closures and subgrid models, learned
-preconditioners and warm starts, and new attention to differentiable solvers. The harm
-is not in the methods. It is in claims made in the wrong dialect.
+Machine learning has nonetheless contributed useful tools: fast many-query surrogates
+for design and uncertainty quantification, learned closures and subgrid models,
+learned preconditioners and warm starts, and renewed attention to differentiable
+solvers. The difficulty lies not in the methods but in claims stated in one dialect
+and read in the other.
 
 </aside>
 
-## A checklist for a fair comparison
+## Criteria for a fair comparison
 
-- Same hardware, and the solver uses it well: GPU multigrid if the surrogate runs on a GPU.
-- Same accuracy target, measured the same way, including out-of-distribution cases.
-- A strong baseline: preconditioned, tuned, in comparable precision.
-- Training time and the solver runs used to make training data are reported, with the break-even query count.
-- Latency and batched throughput are reported separately.
-- Failures and negative results are reported.
+- The same hardware, used effectively by the solver: GPU multigrid if the surrogate runs on a GPU.
+- The same accuracy target, measured in the same way, including out-of-distribution cases.
+- A strong baseline: preconditioned, tuned, and run in comparable precision.
+- Training time and the solver runs used to generate training data, reported together with the break-even query count.
+- Latency and batched throughput, reported separately.
+- Failures and negative results, reported.
 
-## To the partners on Sand Hill Road
+## Implications for investment in AI for science
 
-You are good at spotting a story that is too clean. This is one. "A thousand times
-faster than simulation" is a sentence with a hidden accuracy, a hidden baseline,
-hidden hardware and a hidden training bill, and in the published literature the
-baseline behind it is usually weak.
+The investment case for simulation surrogates often rests on a speedup figure whose
+accuracy, baseline, hardware and training cost are not stated. The published
+literature suggests that the baselines behind such figures are frequently weak, and
+the operation counts above indicate that, at matched accuracy and on matched
+hardware, much of the reported advantage is attributable to hardware rather than to
+the method. The same investment case tends to treat the controllable accuracy of
+traditional solvers as a cost to be avoided, although that accuracy is the main
+reason engineering organizations pay for simulation.
 
-The next time it is pitched to you, bring the checklist above into the room. Ask at
-what accuracy, against which solver, on what hardware, counting what. Ask what
-happens on an input the model has not seen, and how the customer would know. Ask a
-numerical analyst who has no equity in the answer to read the benchmark before the
-term sheet, not after it.
+Three practices would place these investments on firmer ground. First, the criteria
+listed above can be applied to any speedup claim presented in a funding decision:
+the accuracy achieved, the solver compared against, the hardware used, and the costs
+included. Second, the behaviour of the model on inputs outside its training
+distribution, and the means by which a user would detect a failure, can be required
+as part of the evidence. Third, the benchmark can be reviewed by a numerical analyst
+with no financial interest in the outcome before an investment is made, rather than
+after.
 
-The founders will not all like it. The good ones will have the numbers ready, and
-those are the companies worth funding. The rest are selling you the speed of a
-graphics card and calling it physics. Wake up before your customers do it for you.
+Companies whose results meet these criteria are likely to be those with durable
+advantages, concentrated in the many-query, long-horizon and coarse-accuracy
+settings identified above. Where a claimed advantage does not survive a matched
+comparison, the evidence indicates that it reflects the throughput of the hardware
+rather than an advance in the method, and investment decisions would be better
+informed by recognizing that distinction early.
 
-<p class="post-signoff">If you have a benchmark that passes this checklist, in either direction, I would like to see it — <a href="mailto:p.a.mistani@gmail.com">p.a.mistani@gmail.com</a>.</p>
+<p class="post-signoff">Benchmarks that meet these criteria, in either direction, are welcome: <a href="mailto:p.a.mistani@gmail.com">p.a.mistani@gmail.com</a>.</p>
 
 [^cb]: Crunchbase News, year-end 2025 venture funding data: $425 billion in global venture funding in 2025, of which about $211 billion, roughly 50%, went to AI. [news.crunchbase.com](https://news.crunchbase.com/venture/funding-data-third-largest-year-2025/).
 

@@ -1,0 +1,181 @@
+---
+title: "Equivocation and Paltering in Surrogate Model Claims"
+subtitle: "How a shifting word and a well-chosen comparison turn a neural surrogate into a solver replacement it never was."
+authors: ["Pouria Mistani"]
+date: 2026-12-19
+dateLabel: "December 2026"
+volume: 1
+issue: 2
+abstract: "A short note on two rhetorical moves behind many claims that neural surrogates are as accurate as, and faster than, numerical solvers: equivocation on words like accurate and speedup, and paltering through selective comparisons. It sets an iterative solver and common surrogates side by side in operation counts, locates where wall-clock speedups really come from, and says where surrogates can genuinely win."
+description: "Why neural surrogate speedup claims mislead: equivocation on accuracy, paltering through weak baselines, and a side-by-side FLOP comparison with an iterative solver."
+tags: ["surrogates", "neural-operators", "numerical-analysis", "benchmarking", "scientific-ml"]
+readingTime: 8
+bibtex: |
+  @article{mistani2026paltering,
+    author  = {Mistani, Pouria},
+    title   = {Equivocation and Paltering in Surrogate Model Claims},
+    journal = {Stencil},
+    volume  = {1},
+    number  = {2},
+    year    = {2026},
+    month   = {dec},
+    url     = {https://stencil.pub/journal/equivocation-and-paltering-in-surrogate-claims/}
+  }
+featured: false
+---
+
+Most "surrogate beats the solver" claims rest on two moves. A key word changes
+meaning halfway through the argument, and true numbers are chosen so that they
+mislead. Neither is a lie, which is why both survive review.
+
+## Two terms
+
+**Equivocation** is letting one word carry two meanings in the same argument.
+**Paltering** is misleading with statements that are true, by choosing which true
+things to say.
+
+<div class="table-wrap">
+
+| Word | What the ML paper means | What a numerical analyst hears |
+| --- | --- | --- |
+| Accurate | Low average error, often 1 to 5% relative L2, on test cases drawn like the training data | Error that shrinks under mesh and time-step refinement, with a bound you can prove or estimate |
+| Generalizes | Interpolates within the training distribution of parameters and geometries | Works on any well-posed instance of the PDE |
+| Solves the PDE | Approximates the solution map for one family of problems | Returns a solution whose residual you can check and drive down |
+| Real-time | One forward pass on a GPU, batched | End-to-end time to a trusted answer, including setup |
+
+</div>
+
+The paltering layer sits on top. "1000x faster than the solver" can be true while
+leaving out that the solver ran to a 1e-8 tolerance in double precision on a CPU,
+that the surrogate ran in half precision on a GPU, and that neither the training nor
+the thousands of solver runs that produced the training data were counted.
+
+<p class="pullquote">The paper never claimed a solver replacement. The reader heard one anyway.</p>
+
+## Side by side: operations per answer
+
+Counted in floating-point operations, a good iterative solver needs 50 to 1,000 times
+fewer than common surrogates on the same grid. Both reduce to the same primitive, a
+matrix times a vector or a matrix, so the count is a fair first comparison.
+
+Take an illustrative case, with numbers rounded: a 3D Poisson-type problem on a
+100 × 100 × 100 grid, so $n = 10^6$ unknowns, with a 7-point stencil and about $7n$
+nonzeros.
+
+<div class="table-wrap">
+
+| Method | Rough cost per answer | FLOPs | Relative to solver |
+| --- | --- | --- | --- |
+| Conjugate gradient with algebraic multigrid, 10 iterations | 10 × (sparse matvec 14n + vector ops 10n + one V-cycle, about 150n) | about 2 × 10⁹ | 1× |
+| Fourier neural operator, 4 layers, 64 channels | per layer: channel mixing 2nc² + FFTs about 10·c·n·log₂n, plus lifting and projection | about 10¹¹ | about 50× |
+| Coordinate network (PINN or DeepONet trunk), 1M parameters | 2 × parameters at each of n points | about 2 × 10¹² | about 1,000× |
+| Transformer, one token per grid point, width 256 | attention alone about 4n²d per layer | about 10¹⁵ per layer | about 500,000× per layer |
+
+</div>
+
+The solver's cost grows like $k \cdot n$, with the iteration count $k$ nearly flat in
+$n$ under a good multigrid preconditioner. A network's cost grows like $n$ times its
+per-point width, and attention adds an $n^2$ term that patching or linear attention
+only partly removes. The solver also stops at a tolerance you choose. The network
+spends the same operations whether its answer is good or not, and cannot tell you
+which.
+
+## Where the wall-clock speedup really comes from
+
+When a surrogate wins on time despite doing more arithmetic, the gap is hardware
+use and engineering, not a better algorithm. Time is operations divided by the rate
+you actually achieve, and the two kinds of matrix product achieve very different
+rates.
+
+- **Sparse matvec is memory-bound.** It does about 2 operations per nonzero against
+  about 12 bytes moved, roughly 0.2 operations per byte. On a GPU with about 3 TB/s
+  of memory bandwidth that caps near 0.5 TFLOP/s; on a CPU socket it is closer to
+  0.03 TFLOP/s. Multigrid's coarse levels run slower still.
+- **Dense matmul rides tensor cores.** In half precision, a current data-center GPU
+  peaks in the hundreds of TFLOP/s, and well-tuned kernels reach a large share of
+  that. The rate gap is several hundred to ten thousand times.
+- **The engineering is lopsided.** Network inference gets fused kernels, compilers,
+  mixed precision, batching and years of vendor tuning. The baseline solver is often
+  a stock CPU code, unpreconditioned or poorly preconditioned, run in double
+  precision to a tight tolerance.
+
+So a 50× operation disadvantage can turn into a reported 100× speedup. Run the solver
+in comparable precision, on the same GPU, with a tuned multigrid library, and most of
+that speedup goes away. The hardware rates above are rough figures for current
+hardware, not measurements.
+
+## Where the claim holds, and where it doesn't
+
+"A surrogate cannot be faster" is too strong as a general rule. It holds for one
+class of problem and fails for others.
+
+**The solver wins** for a single linear or mildly nonlinear solve with a good
+preconditioner, at matched accuracy, on the same hardware, when training and data
+generation are counted. That describes most head-to-head benchmarks in the
+literature.
+
+**A surrogate can genuinely win** in four settings:
+
+<ol class="numbered">
+  <li><strong>Many time steps collapsed into one pass.</strong> A network that jumps 100 steps ahead replaces 100 solves, if its error over that jump is acceptable.</li>
+  <li><strong>Stiff or strongly nonlinear problems.</strong> When each step needs many Newton iterations with expensive Jacobians, the solver's iteration count grows large.</li>
+  <li><strong>Many queries.</strong> Design optimization, inverse problems and uncertainty quantification can need ten thousand to a million solves, which amortizes training.</li>
+  <li><strong>Coarse accuracy is enough.</strong> Screening, control, and warm starts for a real solver can live with a few percent error.</li>
+</ol>
+
+Even then, the fair claim is a speedup at a stated accuracy, on stated hardware, with
+the training cost and its break-even number of queries reported.
+
+<aside class="post-aside">
+
+<p class="post-aside-label mono">Side story</p>
+
+### Two dialects, one belief
+
+Machine learning and numerical analysis share a vocabulary but not its meanings. That
+gap has helped a belief spread through industry that surrogates are both accurate
+and faster. What follows is an argument, backed by one systematic review; it is not
+settled fact.
+
+<div class="table-wrap">
+
+| Word | Machine learning usage | Numerical analysis usage |
+| --- | --- | --- |
+| Converges | Training loss stopped falling | Error goes to zero as h and dt go to zero, at a known order |
+| Resolution-invariant | The network can be evaluated on a finer grid than it was trained on | The answer approaches the true solution as the grid is refined |
+| Speedup | Time ratio against whatever baseline was run | Time ratio at equal accuracy against the best available method |
+| Physics-informed | The PDE residual is a penalty term in the loss | Conservation and boundary conditions hold by construction |
+
+</div>
+
+The belief spreads in three steps. A paper uses the ML sense of a word. A press
+release or pitch deck repeats the headline number. A reader from industry hears the
+numerical-analysis sense, and funding, hiring and product roadmaps follow the misread
+claim.
+
+The evidence: McGreivy and Hakim reviewed papers that use machine learning to solve
+fluid-related PDEs and claim to outperform a standard numerical method. They found
+that 79% of them (60 of 76) compared against a weak baseline, and found signs of
+widespread outcome-reporting and publication bias. They propose two rules: compare at
+equal accuracy or equal runtime, and compare against an efficient numerical
+method.[^mh]
+
+In fairness, machine learning has added real tools: fast many-query surrogates for
+design and uncertainty quantification, learned closures and subgrid models, learned
+preconditioners and warm starts, and new attention to differentiable solvers. The harm
+is not in the methods. It is in claims made in the wrong dialect.
+
+</aside>
+
+## A checklist for a fair comparison
+
+- Same hardware, and the solver uses it well: GPU multigrid if the surrogate runs on a GPU.
+- Same accuracy target, measured the same way, including out-of-distribution cases.
+- A strong baseline: preconditioned, tuned, in comparable precision.
+- Training time and the solver runs used to make training data are reported, with the break-even query count.
+- Latency and batched throughput are reported separately.
+- Failures and negative results are reported.
+
+<p class="post-signoff">If you have a benchmark that passes this checklist, in either direction, I would like to see it — <a href="mailto:p.a.mistani@gmail.com">p.a.mistani@gmail.com</a>.</p>
+
+[^mh]: N. McGreivy and A. Hakim, "Weak baselines and reporting biases lead to overoptimism in machine learning for fluid-related partial differential equations," *Nature Machine Intelligence* (2024). [arXiv:2407.07218](https://arxiv.org/abs/2407.07218).

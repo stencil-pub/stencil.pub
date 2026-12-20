@@ -93,6 +93,12 @@ const shareText = `${title} — ${subtitle ?? abstract.slice(0, 140)}`;
     />
 
     <div class="prose container-narrow">
+      {abstract && (
+        <section class="post-abstract" aria-labelledby="abstract-heading">
+          <p id="abstract-heading" class="post-abstract-label mono">Abstract</p>
+          <p class="post-abstract-text">{abstract}</p>
+        </section>
+      )}
       <slot />
     </div>
 
@@ -308,6 +314,24 @@ const shareText = `${title} — ${subtitle ?? abstract.slice(0, 140)}`;
   .prose tbody tr:last-child td { border-bottom: 1px solid var(--hairline); }
   .prose td:first-child { color: var(--ink); font-weight: 500; }
 
+  .post-abstract {
+    margin: 0 0 var(--s-12);
+    padding-bottom: var(--s-8);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .post-abstract-label {
+    font-size: 0.7rem !important;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted) !important;
+    margin: 0 0 var(--s-3) !important;
+  }
+  .post-abstract-text {
+    font-size: 0.98rem !important;
+    line-height: 1.65;
+    color: var(--ink-muted);
+  }
+
   .post-aside {
     margin: var(--s-12) 0;
     padding: var(--s-6) var(--s-6) var(--s-4);
@@ -464,6 +488,20 @@ const shareText = `${title} — ${subtitle ?? abstract.slice(0, 140)}`;
       line-height: 1.4 !important;
       margin: 0 0 0.18in 0 !important;
       max-width: 100% !important;
+    }
+    .post-abstract {
+      margin: 0 0 0.2in 0 !important;
+      padding-bottom: 0.12in !important;
+      border-bottom: 0.5pt solid #b0b0b0 !important;
+    }
+    .post-abstract-label {
+      color: #4a4a4a !important;
+      font-size: 8pt !important;
+    }
+    .post-abstract-text {
+      color: #15171c !important;
+      font-size: 9.5pt !important;
+      line-height: 1.4 !important;
     }
     .post-meta {
       color: #4a4a4a !important;

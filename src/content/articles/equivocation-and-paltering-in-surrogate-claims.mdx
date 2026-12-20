@@ -6,6 +6,7 @@ date: 2026-12-19
 dateLabel: "December 2026"
 volume: 1
 issue: 2
+doi: "10.5281/zenodo.25434213"
 abstract: "Claims that neural-network surrogates solve partial differential equations faster than numerical methods, at comparable accuracy, are common in research papers, press coverage and investment presentations. This note examines how such claims are constructed. In applied mathematics, the term surrogate model covers statistical emulators, reduced-order models, homogenization and reductions based on symmetry. In recent public use, the term has narrowed to mean a neural network trained on data, and the established need for cheaper models is thereby attributed to one method. We identify two further patterns in the supporting evidence. Terms such as accurate and speedup are used in different senses in machine learning and numerical analysis, and comparisons are often made against weak baselines. For a three-dimensional Poisson-type problem with one million unknowns, a conjugate gradient solver preconditioned with algebraic multigrid requires about 50 to 1,000 times fewer floating-point operations than common surrogate architectures. Reported wall-clock speedups are attributed mainly to differences in hardware utilization and implementation effort. Surrogates have a genuine advantage when many time steps are replaced by one evaluation, for stiff or strongly nonlinear problems, for many-query tasks and where coarse accuracy is sufficient. A parallel discussion considers the implications for venture investment in AI for science, which is concentrated in Silicon Valley. We argue that the investment case for simulation surrogates often relies on the same patterns and undervalues the controllable accuracy of numerical solvers, which is the property on which engineering users depend."
 description: "Why neural surrogate speedup claims mislead, and what this implies for venture investment in AI for science: equivocation on the term surrogate, weak baselines, and a side-by-side FLOP comparison with an iterative solver."
 tags: ["surrogates", "neural-operators", "numerical-analysis", "benchmarking", "scientific-ml", "venture-capital"]
@@ -19,6 +20,7 @@ bibtex: |
     number  = {2},
     year    = {2026},
     month   = {dec},
+    doi     = {10.5281/zenodo.25434213},
     url     = {https://stencil.pub/journal/equivocation-and-paltering-in-surrogate-claims/}
   }
 featured: false
